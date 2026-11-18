@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Figure 2. The data row is made by scripts/fig02_streaming.py (figures/panels/fig02_frame.svg);
+     export with scripts/common.py export_svg("fig02"), which inlines the linked SVG panel. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="174mm" height="74mm" viewBox="0 0 174 74">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5"
+            orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #1a1a1a; }
+      .letter { font-size: 3.0px; font-weight: bold; }
+      .title { font-size: 2.47px; }
+      .boxtext { font-size: 2.12px; }
+      .small { font-size: 1.9px; fill: #4d4d4d; }
+      .flow { stroke: #333333; stroke-width: 0.35; fill: none; marker-end: url(#arrow); }
+      .feedback { stroke: #d1592a; stroke-width: 0.35; fill: none; stroke-dasharray: 1.2 0.8;
+                  marker-end: url(#arrow); }
+      .box { fill: #eef3f9; stroke: #1f6fb4; stroke-width: 0.3; }
+      .boxgray { fill: #f2f2f2; stroke: #8c8c8c; stroke-width: 0.3; }
+    </style>
+  </defs>
+
+  <!-- (a) the pipeline -->
+  <text class="letter" x="0" y="3.2">a</text>
+  <text class="title" x="4" y="3.2">Streaming pipeline</text>
+
+  <rect class="boxgray" x="1" y="9" width="22" height="12" rx="1.2"/>
+  <text class="boxtext" x="12" y="14.2" text-anchor="middle">pixelated</text>
+  <text class="boxtext" x="12" y="16.8" text-anchor="middle">detector</text>
+
+  <line class="flow" x1="23.5" y1="15" x2="29.5" y2="15"/>
+  <rect class="boxgray" x="30" y="9" width="22" height="12" rx="1.2"/>
+  <text class="boxtext" x="41" y="14.2" text-anchor="middle">detector</text>
+  <text class="boxtext" x="41" y="16.8" text-anchor="middle">control unit</text>
+
+  <line class="flow" x1="52.5" y1="15" x2="66.5" y2="15"/>
+  <text class="small" x="59.5" y="12.6" text-anchor="middle">compressed</text>
+  <text class="small" x="59.5" y="18.6" text-anchor="middle">or RDMA</text>
+
+  <rect class="box" x="67" y="9" width="26" height="12" rx="1.2"/>
+  <text class="boxtext" x="80" y="13.2" text-anchor="middle">GPU memory:</text>
+  <text class="boxtext" x="80" y="15.8" text-anchor="middle">decode, batch</text>
+  <text class="boxtext" x="80" y="18.4" text-anchor="middle">frames</text>
+
+  <line class="flow" x1="93.5" y1="13" x2="102.5" y2="8.5"/>
+  <line class="flow" x1="93.5" y1="15" x2="102.5" y2="15"/>
+  <line class="flow" x1="93.5" y1="17" x2="102.5" y2="21.5"/>
+  <rect class="box" x="103" y="5.5" width="31" height="6" rx="1"/>
+  <text class="boxtext" x="118.5" y="9.3" text-anchor="middle">virtual BF and ADF</text>
+  <rect class="box" x="103" y="12" width="31" height="6" rx="1"/>
+  <text class="boxtext" x="118.5" y="15.8" text-anchor="middle">parallax: deposit (b)</text>
+  <rect class="box" x="103" y="18.5" width="31" height="6" rx="1"/>
+  <text class="boxtext" x="118.5" y="22.3" text-anchor="middle">OBF: fixed share (c)</text>
+
+  <line class="flow" x1="134.5" y1="15" x2="143.5" y2="15"/>
+  <rect class="boxgray" x="144" y="9" width="29" height="12" rx="1.2"/>
+  <text class="boxtext" x="158.5" y="13.2" text-anchor="middle">browser viewer:</text>
+  <text class="boxtext" x="158.5" y="15.8" text-anchor="middle">image, spectrum,</text>
+  <text class="boxtext" x="158.5" y="18.4" text-anchor="middle">telemetry</text>
+
+  <path class="feedback" d="M 158.5 21.5 L 158.5 28 L 118.5 28 L 118.5 25"/>
+  <text class="small" x="139" y="30.4" text-anchor="middle">tuning of parallax and OBF (C10, C12, rotation), between batches</text>
+
+  <!-- (b, c) one frame's contribution -->
+  <text class="letter" x="0" y="37.2">b</text>
+  <text class="title" x="4" y="37.2">Streaming parallax</text>
+  <text class="letter" x="88" y="37.2">c</text>
+  <text class="title" x="92" y="37.2">Streaming OBF</text>
+  <image xlink:href="../panels/fig02_frame.svg" x="0" y="41" width="174" height="32.7"
+         preserveAspectRatio="xMidYMid meet"/>
+</svg>
