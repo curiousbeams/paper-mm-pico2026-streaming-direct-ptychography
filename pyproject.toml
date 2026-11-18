@@ -1,0 +1,31 @@
+[project]
+name = "streaming-direct-ptychography-paper"
+version = "0.1.0"
+description = "Manuscript sources and figure scripts for 'Streaming Direct Ptychography'"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+]
+
+[dependency-groups]
+# Decoding .dstream recordings on the CPU (analysis/virtual_detectors.py).
+decode = [
+    "live4d",
+    "lz4",
+    "dectris-compression",
+]
+# GPU jobs in analysis/: replays through live4d and iterative ptychography.
+# Figure scripts in scripts/ only need the base dependencies.
+analysis = [
+    "live4d[parallax]",
+    "quantem",
+]
+
+[tool.uv]
+default-groups = []
+
+[tool.uv.sources]
+live4d = { git = "https://github.com/electronmicroscopy/live4d", rev = "e49f09c", subdirectory = "holoscan_pipeline" }

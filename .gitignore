@@ -1,0 +1,19 @@
+# data lives outside the repo (symlink to the session folder; on Zenodo at submission)
+/data
+
+# compiled manuscript
+/*.pdf
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# re-encoded SI videos
+/si_videos/out/
+
+# OS / editor
+.DS_Store
+*~
+*.swp
