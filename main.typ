@@ -459,7 +459,7 @@ The geometry calibrated from a live session then seeds iterative ptychography di
 #bibliography(
   "references.bib",
   // style: "american-geophysical-union"
-  style: "harvard-cite-them-right"
+  style: "springer-basic-author-date"
 )
 
 #figure(
