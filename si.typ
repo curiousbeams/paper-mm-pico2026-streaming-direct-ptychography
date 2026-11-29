@@ -6,7 +6,7 @@
 #show figure.where(kind: table): set figure.caption(position: top)
 
 #align(center, text(14pt)[*Supplementary Information*])
-#align(center, text(11pt)[Streaming Parallax Imaging and Direct Ptychography for Tuning Defocused, Large-Step 4D-STEM Acquisitions])
+#align(center, text(11pt)[Streaming Parallax Imaging and Direct Ptychography for Tuning Defocused, Large-Step 4D-STEM Scans])
 
 #figure(
   include "tables/streaming_statistics.typ",

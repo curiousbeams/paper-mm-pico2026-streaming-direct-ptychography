@@ -36,7 +36,7 @@
   ),
     date: datetime.today(),
     title: [
-      Streaming Parallax Imaging and Direct Ptychography for Tuning Defocused, Large-Step 4D-STEM Acquisitions
+      Streaming Parallax Imaging and Direct Ptychography for Tuning Defocused, Large-Step 4D-STEM Scans
     ],
     abstract: [
       Parallax imaging and direct ptychography recover the specimen phase from four-dimensional scanning transmission electron microscopy (4D-STEM) data with high dose efficiency and in a single pass, often fast enough to keep up with the detector.
@@ -204,7 +204,7 @@ The construction is related to the shadow montage algorithm @Seifer_2021 @Seifer
 
 Since the phase flip in @eq:deposit and any further Fourier filters act on the accumulated image, by linearity they are applied only when the image is read out.
 To follow the microscope while it scans continuously, `live4d` keeps the bright-field values of the newest frame at each scan position.
-When a position is revisited, the difference between the new frame and the stored frame is deposited, so the image buffer always shows the reconstruction of the last complete pass over the scan.
+When a position is revisited, the difference between the new and stored frames is deposited, so the image always shows the last complete pass over the scan.
 The same stored frames allow exact retuning: when $C_(1,0)$, $C_(1,2)$, or the rotation changes, the held frames are deposited again at their new shifts.
 
 #figure(
@@ -230,7 +230,7 @@ $
 $ <eq:ptycho>
 where $G$ is computed from the frames normalized by the mean pattern $m(bold(k))$, $V(bold(R), bold(k)) = I(bold(R), bold(k)) \/ m(bold(k)) - 1$.
 The usual route transforms each virtual BF image over the scan and contracts over $bold(k)$ afterwards, which requires the whole scan.
-Exchanging the two sums instead writes the numerator as a sum over frames,
+Exchanging the sums writes the numerator as a sum over frames,
 $
   sum_bold(k) Gamma^*(bold(q), bold(k)) G(bold(q), bold(k)) &= sum_bold(R) upright(e)^(-2 pi upright(i) bold(q) dot bold(R)) c_bold(R)(bold(q)), \
   c_bold(R)(bold(q)) &= sum_bold(k) Gamma^*(bold(q), bold(k)) V(bold(R), bold(k)).
@@ -247,8 +247,8 @@ We use the OBF weighting rather than that of SSB, whose normalization by $abs(Ga
 All three have a similar spectral signal-to-noise ratio, and the OBF weighting leaves the noise white @Varnavides_2026_ssnr @Varnavides_2026_abcs.
 
 Real-space formulations instead convolve the data with kernels that span the probe, so their cost grows with the probe diameter $2 abs(C_(1,0)) alpha$ in units of the output pixel, and hence with both the defocus and the upsampling @LalandecRobert_2026.
-In our implementation, the size of the patch is set by the detector sampling alone.
-In both our streaming algorithms, the cost per frame depends on the number of bright-field pixels and not on the counts they hold, so streaming places no limit on the dose, and sparse and dense acquisitions scale the same way.
+Here the patch size is set by the detector sampling alone.
+In both streaming algorithms, the cost per frame depends on the number of bright-field pixels, not on the counts they hold, so streaming places no limit on the dose, and sparse and dense scans scale alike.
 
 == Streaming pipeline
 
@@ -266,15 +266,6 @@ In the "measure" mode, the viewer shows the median of the last three valid fits 
 In the "follow" mode, a fit that departs from the current geometry by more than a threshold, for $C_(1,0)$ the larger of a quarter of a depth of field and two standard errors, is applied between batches like an operator's change.
 Fits without contrast, too near focus, or failing the checks of the calibration are reported but not applied, and, like direct ptychography, the fit runs in its own share of the time between batches.
 
-== Experimental details
-
-The recordings were taken on a Spectra microscope (Thermo Fisher Scientific) at 200 kV and a 30 mrad convergence semiangle, with a DECTRIS ARINA detector @Stroppa_2023 @Zambon_2023 at a camera length of 25 mm, unbinned (192 × 192 pixels) or with 2 × 2 binning (96 × 96 pixels).
-`live4d` ran on an NVIDIA H200 NVL GPU in a workstation next to the microscope, and the offline calibration on NVIDIA A40 GPUs.
-Each live run started from a detuned microscope, with the reconstruction set to the target geometry, and the operator manually tuned the defocus and astigmatism on the microscope using the live image, before recording the scan as a stream of the detector's frames (@tab:recordings).
-We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a fit of the parallax shifts and the SrTiO#sub[3] recordings from defocus sweeps of the reconstruction, since the shift fit fails on this strongly scattering lamella.
-Three hot pixels saturate in every frame of these recordings and were masked.
-For the apoferritin data (@fig:apoferritin), we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
-
 #figure(
   include "tables/recordings.typ",
   placement: top,
@@ -286,16 +277,25 @@ For the apoferritin data (@fig:apoferritin), we set the bright-field mask at 3.8
   ],
 ) <tab:recordings>
 
+== Experimental details
+
+The recordings were taken on a Spectra microscope (Thermo Fisher Scientific) at 200 kV and a 30 mrad convergence semiangle, with a DECTRIS ARINA detector @Stroppa_2023 @Zambon_2023 at a camera length of 25 mm, unbinned (192 × 192 pixels) or with 2 × 2 binning (96 × 96 pixels).
+`live4d` ran on an NVIDIA H200 NVL GPU in a workstation next to the microscope, and the offline calibration on NVIDIA A40 GPUs.
+Each live run started from a detuned microscope, with the reconstruction set to the target geometry, and the operator manually tuned the defocus and astigmatism on the microscope using the live image, before recording the scan as a stream of the detector's frames (@tab:recordings).
+We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a fit of the parallax shifts and the SrTiO#sub[3] recordings from defocus sweeps of the reconstruction, since the shift fit fails on this strongly scattering lamella.
+Three hot pixels saturate in every frame of these recordings and were masked.
+For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
+
 = Results
 
 == Throughput
 
 Every live run kept up with the scan, at frame rates of 18--83 kHz set by the dwell time and the detector mode (@tab:recordings).
 The 11 runs that counted missing positions lost none (Supplementary Table S1).
-In all but one run, the median host time per batch of 512 frames was 0.7--1.2 ms, well below the 6--28 ms the detector takes to acquire the batch, and the pipeline held 4--16 GB of GPU memory.
-Before the sessions, we checked on the same H200 GPU that `live4d` keeps up with the detector at its maximum frame rate of 120 kHz.
+In all but one run, the median host time per batch of 512 frames was 0.7--1.2 ms, well below the 6--28 ms the detector takes to acquire it, and the pipeline held 4--16 GB of GPU memory.
+Before the sessions, we checked on the same GPU that `live4d` keeps up with the detector's maximum frame rate of 120 kHz.
 
-In the unbinned 512#super[2] runs, direct ptychography processed 15--18 thousand frames per second while the detector delivered 18.7 thousand, so it fell behind during the scan.
+In the unbinned 512#super[2] runs, direct ptychography processed 15--18 thousand frames per second while the detector delivered 18.7 thousand, so it fell behind.
 No frames were lost, since parallax kept up throughout and direct ptychography caught up by sweeping the stored frames.
 Supplementary Video S1 shows live direct ptychography during one of these runs, before SrTiO#sub[3] recording 5.
 
@@ -313,7 +313,7 @@ Over the full field of view, the direct ptychography reconstruction carries less
   scope: "parent",
   caption: [
     *Gd#sub[2]O#sub[3] nanoparticles at a 1.98 Å step and 30 nm under-focus.* Recording 10, with 512#super[2] positions at 50 µs, unbinned.
-    (a) Virtual ADF image from the recorded frames.
+    (a) Virtual ADF image.
     (b) Live parallax image at ×4, as saved at the end of the live run.
     (c, d) Parallax and direct ptychography images of the recording at the calibrated geometry, at ×4.
     (e--g) The boxed region in parallax at ×1 and ×4, and in direct ptychography at ×4.
@@ -330,7 +330,7 @@ As the microscope approached the target, the streaks of the astigmatic power spe
 
 #figure(
   image("figures/live_stills.pdf", width: 100%),
-  placement: bottom,
+  placement: top,
   scope: "parent",
   caption: [
     *Stills from the screen recording of a live run while the microscope is tuned.* 
@@ -341,7 +341,7 @@ As the microscope approached the target, the streaks of the astigmatic power spe
 ) <fig:live>
 
 For every recording preceded by a live run, @fig:tuning a compares the defocus at the start of the live run and at the recording, as offsets from the target.
-The 512#super[2] Gd#sub[2]O#sub[3] runs started 120--190 Å from the target and were recorded 17--43 Å from it, within about 1.5 depths of field, where one depth of field is $lambda\/alpha^2 = 28$ Å.
+The 512#super[2] Gd#sub[2]O#sub[3] runs started 120--190 Å from the target and were recorded 17--43 Å from it, within about 1.5 depths of field of $lambda\/alpha^2 = 28$ Å.
 The 256#super[2] SrTiO#sub[3] runs started closer and ended within 24 Å of the target, except for recording 8, which the operator took 190 Å beyond it on purpose.
 
 The microscope's nominal defocus readout is relative to a zero that the operator sets at the sharpest HAADF image, which is not $C_(1,0) = 0$, and its scale overstates changes (@fig:tuning b).
@@ -367,10 +367,25 @@ The error of a nominal setting therefore depends on where the zero was set and o
 
 We tested automatic tuning on Gd#sub[2]O#sub[3] recording 2, with 256#super[2] positions at a 1.98 Å step and 2 × 2 binning, streamed back at 40 kHz through the vendor's detector simulator with its defocus changed between passes (@fig:autotune).
 Each pair of passes was re-rendered at another $C_(1,0)$: −353, −480, −260, −450, and −353 Å.
-`live4d` started in the follow mode from a detuned geometry, with $C_(1,0) = -200$ Å and a rotation of 4.0°, and fitted the whole field every 0.5 s.
+`live4d` started in the follow mode, detuned to $C_(1,0) = -200$ Å and a rotation of 4.0°, and fitted the whole field every 0.5 s.
 It applied each change in two steps within 1.1--1.5 s, the first at an intermediate value while the store still held part of the previous pass, and the second within a quarter of a depth of field, or 7 Å, of the new value (@fig:autotune a).
-While the reconstruction lagged the microscope, the live image lost contrast at high spatial frequencies, and following the fit restored it (@fig:autotune c--f).
+While the reconstruction lagged the microscope, the live image lost high-frequency contrast, and following the fit restored it (@fig:autotune c--f).
 None of the 655,360 frames was dropped.
+
+== SrTiO#sub[3]
+
+@fig:sto shows SrTiO#sub[3] near the [001] zone axis in two regimes.
+Near focus, at a 0.247 Å step and a 5 nm under-focus target, the scan already samples the full bright-field band, and the live parallax image at ×1 resolves the atomic columns as the offline parallax and direct ptychography images do (@fig:sto b--d).
+At a four times larger step of 0.988 Å and a 15 nm under-focus target, the ×1 image is aliased (@fig:sto g).
+At ×4, whose output pixel equals the near-focus step, the lattice is recovered (@fig:sto h, i), with reflections beyond the scan's Nyquist frequency of 0.51 Å#super[−1] (@fig:sto j).
+At the same dwell time, the large-step acquisition covers the same area with a sixteenth of the dose (@tab:recordings).
+The lamella scatters strongly and its diffraction patterns show Kikuchi bands, so the shift fit fails on it, and the SrTiO#sub[3] recordings were calibrated from defocus sweeps of the reconstruction instead.
+
+== Iterative ptychography of a tuned acquisition
+
+Acquisitions in the defocused, large-step regime are often analyzed using offline iterative ptychography, which starts from the same geometry as the direct methods: the scan rotation and step, and the defocus and astigmatism of the probe.
+@fig:iterative takes the central 128#super[2] positions of SrTiO#sub[3] recording 9, at a 0.988 Å step and a 15 nm under-focus target, and reconstructs them with `PtyRAD` @Lee_2025 at the geometry calibrated from its live session, $C_(1,0) = -144$ Å, as a single slice with a mixed-state probe of four modes @Thibault_2013 @Chen_2020.
+The probe starts from the calibrated aberrations and is refined from the first iteration, with no further search over the geometry.
 
 #figure(
   image("figures/autotune.pdf", width: 100%),
@@ -386,39 +401,12 @@ None of the 655,360 frames was dropped.
   ],
 ) <fig:autotune>
 
-== SrTiO#sub[3]
-
-@fig:sto shows SrTiO#sub[3] near the [001] zone axis in two regimes.
-Near focus, at a 0.247 Å step and a 5 nm under-focus target, the scan already samples the full bright-field band, and the live parallax image at ×1 resolves the atomic columns as the offline parallax and direct ptychography images do (@fig:sto b--d).
-At a four times larger step of 0.988 Å and a 15 nm under-focus target, the ×1 image is aliased (@fig:sto g).
-At ×4, whose output pixel equals the near-focus step, the lattice is recovered (@fig:sto h, i), with reflections beyond the scan's Nyquist frequency of 0.51 Å#super[−1] (@fig:sto j).
-At the same dwell time, the large-step acquisition covers the same area with a sixteenth of the dose (@tab:recordings).
-The lamella scatters strongly, and its diffraction patterns show Kikuchi bands, so the shift fit that calibrates the Gd#sub[2]O#sub[3] recordings fails on it, and the SrTiO#sub[3] recordings were calibrated from defocus sweeps of the reconstruction instead.
-
-== Iterative ptychography of a tuned acquisition
-
-Acquisitions in the defocused, large-step regime are often analyzed using offline iterative ptychography, which starts from the same geometry as the direct methods: the scan rotation and step, and the defocus and astigmatism of the probe.
-@fig:iterative takes the central 128#super[2] positions of SrTiO#sub[3] recording 9, at a 0.988 Å step and a 15 nm under-focus target, and reconstructs them with `PtyRAD` @Lee_2025 at the geometry calibrated from its live session, $C_(1,0) = -144$ Å, as a single slice with a mixed-state probe of four modes @Thibault_2013 @Chen_2020.
-The probe starts from the calibrated aberrations and is refined from the first iteration, with no further search over the geometry.
-
 The reconstruction converges to the lattice of the ×4 direct ptychography image, with the same reflections beyond the scan's Nyquist frequency (@fig:iterative c, f).
 Over the reflections clearly present in the direct ptychography image and away from the harmonics of the scan grid, its signal-to-background ratio is a median 1.5 times that of direct ptychography.
 The reconstruction shows no structure that direct ptychography lacks, however, since in both the Sr and TiO columns look alike and the O columns are not resolved.
 Multislice models @Maiden_2012 @Chen_2021, refined probe positions, a corrected scan step, and patterns padded beyond the edge of the detector did not change this.
 On this thick, strongly scattering lamella, the iterative reconstruction therefore recovers the lattice with less noise but no further detail.
 It took 6.5 min on one A40 GPU, while the acquisition of these positions took 0.8 s.
-
-= Discussion
-
-The streaming reconstructions use an analytic probe with only $C_(1,0)$ and $C_(1,2)$, fully coherent illumination, and the WPOA.
-This model is enough for tuning defocused, large-step acquisitions, since defocus and twofold astigmatism dominate the aberrations of a probe-corrected instrument @Varnavides_2026_abcs.
-Even on the SrTiO#sub[3] lamella, where multiple scattering defeats the shift fit, the live image showed the lattice clearly enough to tune on.
-Higher-order aberrations, partial coherence, and multiple scattering are left to offline iterative reconstruction.
-
-The deposits wrap around the output grid, so a margin of about one parallax shift at the image edges is unreliable.
-Residual descan moves the bright-field disk across a large scan, which is why the apoferritin mask was kept inside the disk edge.
-`live4d` does not yet correct descan, but shifting each frame by the disk displacement calibrated at its position would be simple to add.
-The three hot pixels lie outside the bright-field disk and so do not enter parallax or direct ptychography, but they must be masked for virtual ADF images, dose estimates, and iterative reconstructions.
 
 #figure(
   image("figures/srtio3.pdf", width: 100%),
@@ -430,6 +418,18 @@ The three hot pixels lie outside the bright-field disk and so do not enter paral
     (f--j) The large-step set, recording 7, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 20 µs, and 2 × 2 binning: virtual ADF over the 25.3 nm field of view, parallax at ×1 and ×4 and direct ptychography at ×4 over the boxed region, and the power spectrum of (h), with the scan's Nyquist frequency marked.
   ],
 ) <fig:sto>
+
+= Discussion
+
+The streaming reconstructions use an analytic probe with only $C_(1,0)$ and $C_(1,2)$, full coherence, and the WPOA.
+This suffices for tuning defocused, large-step acquisitions, since defocus and twofold astigmatism dominate the aberrations of a probe-corrected instrument @Varnavides_2026_abcs.
+Even on the SrTiO#sub[3] lamella, where multiple scattering defeats the shift fit, the live image showed the lattice clearly enough to tune on.
+Higher-order aberrations, partial coherence, and multiple scattering are left to iterative reconstruction.
+
+The deposits wrap around the output grid, so a margin of about one parallax shift at the image edges is unreliable.
+Residual descan moves the bright-field disk across a large scan, which is why the apoferritin mask was kept inside the disk edge.
+`live4d` does not yet correct descan, but shifting each frame by the disk displacement calibrated at its position would be simple to add.
+The three hot pixels lie outside the bright-field disk and so do not enter parallax or direct ptychography, but they must be masked for virtual ADF images, dose estimates, and iterative reconstructions.
 
 The direct methods fix the defocus only relative to the scan step, since the parallax shifts measure $C_(1,0)$ over the step.
 The lattice spacings indicate that the nominal step is about 3% too large for SrTiO#sub[3] and 5% for Gd#sub[2]O#sub[3], so the calibrated $C_(1,0)$ carries the same error, and an absolute scale needs an internal standard.
@@ -459,7 +459,7 @@ The geometry calibrated from a live session then seeds iterative ptychography di
 )
 
 #figure(
-  image("figures/iterative_ptychography.pdf", width: 85%),
+  image("figures/iterative_ptychography.pdf", width: 100%),
   placement: top,
   scope: "parent",
   caption: [
