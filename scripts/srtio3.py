@@ -1,4 +1,4 @@
-"""Figure 6: SrTiO3 near the [001] zone axis, in two regimes.
+"""SrTiO3 figure: SrTiO3 near the [001] zone axis, in two regimes.
 
 Top row, the near-focus set (512² positions at a 0.247 Å step, target 5 nm under-focus): virtual
 ADF over the 12.6 nm field of view, the live parallax image and the offline parallax and OBF
@@ -93,7 +93,7 @@ def main() -> None:
     adf_panel(axes[0][0], NEAR, box, "a")
     for ax, img, title, letter in [(axes[0][1], crop_l, "parallax ×1, live", "b"),
                                    (axes[0][2], crop_p, "parallax ×1, calibrated", "c"),
-                                   (axes[0][3], crop_o, "OBF ×1, calibrated", "d")]:
+                                   (axes[0][3], crop_o, "direct ptychography ×1", "d")]:
         c.show_image(ax, c.lowpass(img, step, LOWPASS), step, scalebar=1, unit="nm")
         ax.set_title(title)
         c.panel_label(ax, letter)
@@ -112,13 +112,13 @@ def main() -> None:
     for ax, img, size, title, letter in [
             (axes[1][1], crop1, step, "parallax ×1", "g"),
             (axes[1][2], cropu, px, f"parallax ×{UPS_FAR}", "h"),
-            (axes[1][3], cropo, px, f"OBF ×{UPS_FAR}", "i")]:
+            (axes[1][3], cropo, px, f"direct ptychography ×{UPS_FAR}", "i")]:
         c.show_image(ax, c.lowpass(img, size, LOWPASS), size, scalebar=1, unit="nm")
         ax.set_title(title)
         c.panel_label(ax, letter)
     spectrum_panel(axes[1][4], prlxu, px, 1 / (2 * step), "power spectrum of (h)", "j")
 
-    print(c.savefig(fig, "fig06_sto", panel=False))
+    print(c.savefig(fig, "srtio3", panel=False))
 
 
 if __name__ == "__main__":

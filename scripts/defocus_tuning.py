@@ -1,4 +1,4 @@
-"""Figure 4: tuning the microscope to the target defocus with the live reconstruction.
+"""Defocus-tuning figure: tuning the microscope to the target defocus with the live reconstruction.
 
 (a) Each recording with a live tuning run and a microscope snapshot from before it: the defocus
     when the live run started and at the recording, as offsets from the target C10. The start is
@@ -133,7 +133,7 @@ def main() -> None:
     ax_a.set_yticks(range(len(labels)))
     ax_a.set_yticklabels(labels)
     ax_a.invert_yaxis()
-    ax_a.set_xlabel("C10 − target (Å)")
+    ax_a.set_xlabel("$C_{1,0}$ − target (Å)")
     ax_a.plot([], [], "o", mfc="white", mec="0.3", ms=4, label="live run start")
     ax_a.plot([], [], "o", color="0.3", ms=4, label="recording (calibrated)")
     ax_a.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
@@ -162,7 +162,7 @@ def main() -> None:
     ax_b.set_xlim(lim)
     ax_b.set_ylim(-700, 50)
     ax_b.set_xlabel("microscope defocus readout (nm)")
-    ax_b.set_ylabel("calibrated C10, drift-corrected (Å)")
+    ax_b.set_ylabel("calibrated $C_{1,0}$, drift-corrected (Å)")
     ax_b.legend(loc="upper left", frameon=False)
     ax_b.text(-0.02, 1.02, "b", transform=ax_b.transAxes, fontweight="bold", ha="right",
               va="bottom", fontsize=8)
@@ -171,7 +171,7 @@ def main() -> None:
         print(f"{sess}: s = {fit['s']:.2f} ± {fit['sigma']['s']:.2f} Å/nm, "
               f"d = {fit['d']:.2f} ± {fit['sigma']['d']:.2f} Å/min, rms {fit['rms']:.1f} Å, "
               f"n = {fit['n']}")
-    print(c.savefig(fig, "fig04_tuning", panel=False))
+    print(c.savefig(fig, "defocus_tuning", panel=False))
 
 
 if __name__ == "__main__":

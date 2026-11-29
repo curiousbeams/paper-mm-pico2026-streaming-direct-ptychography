@@ -37,24 +37,30 @@ ln -s /path/to/live-streaming-sessions_2026-11 data
 
 ```bash
 uv sync
-uv run python scripts/fig03_gd2o3.py
+uv run python scripts/gd2o3.py
 ```
 
-Each script writes its panels to `figures/panels/` and, where a figure has no vector art, the
-figure itself to `figures/`. Figures 1 and 2 are vector art in `figures/src/*.svg` that places
-the panels; `scripts/fig01_concept.py` exports Fig. 1 itself, and both export with
-`common.export_svg`, which needs [Inkscape](https://inkscape.org) on the PATH. Figures 1 and 5
-read frames of the screen recordings with `ffmpeg`.
+Each script writes its figure to `figures/<script name>.pdf`, and any panels to
+`figures/panels/`. The concept and streaming figures are vector art in `figures/src/*.svg` that
+places the panels; `scripts/concept.py` exports its figure itself, and both export with
+`common.export_svg`, which needs [Inkscape](https://inkscape.org) on the PATH. The concept and
+live-stills figures read frames of the screen recordings with `ffmpeg`. `scripts/tables.py`
+writes the tables to `tables/`.
 
 The jobs in `analysis/` need the `decode` dependency group (`uv sync --group decode`) to read
 the recordings, and the `analysis` group (`uv sync --group decode --group analysis`) for live4d's
 reconstruction code and quantem; the GPU replays also need a CUDA device.
 
-| Figure | Script | Inputs computed by |
-| --- | --- | --- |
-| 1 | `fig01_concept.py` | `analysis/virtual_detectors.py` |
-| 2 | `fig02_streaming.py` | `analysis/fig02_streaming.py` |
-| 3 | `fig03_gd2o3.py` | `analysis/virtual_detectors.py`, offline reconstructions |
-| 4 | `fig04_tuning.py` | offline calibration |
-| 5 | `fig05_live.py` | the screen recordings |
-| 6 | `fig06_sto.py` | `analysis/virtual_detectors.py`, offline reconstructions |
+In the order of the paper:
+
+| Script | Inputs computed by |
+| --- | --- |
+| `apoferritin.py` | `analysis/apoferritin_replay.py` |
+| `concept.py` | `analysis/virtual_detectors.py` |
+| `streaming.py` | `analysis/streaming_frame.py` |
+| `gd2o3.py` | `analysis/virtual_detectors.py`, offline reconstructions |
+| `live_stills.py` | the screen recordings |
+| `defocus_tuning.py` | offline calibration |
+| `autotune.py` | a recording streamed through the detector simulator (`data/derived/autotune/walk`) |
+| `srtio3.py` | `analysis/virtual_detectors.py`, offline reconstructions |
+| `iterative_ptychography.py` | `analysis/ptyrad_recon.py` |

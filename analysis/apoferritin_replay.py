@@ -1,4 +1,4 @@
-"""Streamed replay of a cryo apoferritin acquisition through live4d (Figure 7).
+"""Streamed replay of a cryo apoferritin acquisition through live4d (the apoferritin figure).
 
     uv run --group decode --group analysis python analysis/apoferritin_replay.py prepare
     uv run --group decode --group analysis python analysis/apoferritin_replay.py run --ups 1 2 4

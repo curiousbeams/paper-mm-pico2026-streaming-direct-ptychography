@@ -1,4 +1,4 @@
-"""Figure 7: a cryo apoferritin acquisition streamed through live4d.
+"""Apoferritin figure: a cryo apoferritin acquisition streamed through live4d.
 
 The acquisition of Küçükoğlu et al. (EMPIAR-12236; 300 kV, 4 mrad, 128² positions at 20 Å,
 C10 ≈ 1.56 µm, a probe about 125 Å across), replayed frame by frame through live4d with the
@@ -70,7 +70,7 @@ def main() -> None:
     c.show_image(ax, c.bin2(c.lowpass(final(UPS, "obf"), px, LOWPASS)), 2 * px, scalebar=50,
                  unit="nm")
     box(ax, UPS)
-    ax.set_title(f"OBF ×{UPS}, all frames")
+    ax.set_title(f"direct ptychography ×{UPS}")
     c.panel_label(ax, next(letters))
 
     i0, j0, n = CROP
@@ -103,7 +103,7 @@ def main() -> None:
             fontsize=6)
     c.panel_label(ax, next(letters))
 
-    print(c.savefig(fig, "fig07_apoferritin", panel=False))
+    print(c.savefig(fig, "apoferritin", panel=False))
 
 
 if __name__ == "__main__":

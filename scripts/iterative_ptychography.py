@@ -1,4 +1,4 @@
-"""Figure 8: iterative ptychography of a live-tuned SrTiO3 acquisition, against its OBF image.
+"""Iterative ptychography figure: a live-tuned SrTiO3 acquisition, against its direct ptychography.
 
 Recording 9 (256² positions at a 0.988 Å step, 15 nm under-focus target, 50 µs, unbinned), over
 its central 128² positions, at the geometry calibrated from the live session. Top row: OBF at ×4
@@ -149,7 +149,7 @@ def main() -> None:
     recon = iterative(ITERATIVE, obf, fine)
     n = obf.shape[0]
     margin = int(np.ceil(n * np.sin(np.radians(ROTATION)))) + 2 * UPS
-    rows = [("OBF ×4", obf[margin:n - margin, margin:n - margin]),
+    rows = [("direct ptychography ×4", obf[margin:n - margin, margin:n - margin]),
             ("mixed state, PtyRAD", recon[margin:n - margin, margin:n - margin])]
     gain = reflection_gain(*(img for _, img in rows), fine, step)
     print(f"reflection SNR, mixed state / OBF: median {gain['median']:.2f}, quartiles "
@@ -180,7 +180,7 @@ def main() -> None:
             ax_row[2].set_title("power spectrum")
         for a in ax_row:
             c.panel_label(a, next(letters))
-    print(c.savefig(fig, "fig08_iterative", panel=False))
+    print(c.savefig(fig, "iterative_ptychography", panel=False))
 
 
 if __name__ == "__main__":

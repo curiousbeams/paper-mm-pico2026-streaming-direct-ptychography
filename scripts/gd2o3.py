@@ -1,4 +1,4 @@
-"""Figure 3: Gd2O3 nanoparticles at a 1.98 Å scan step and 30 nm under-focus.
+"""Gd2O3 figure: Gd2O3 nanoparticles at a 1.98 Å scan step and 30 nm under-focus.
 
 Top row, the whole 101 nm field of view of a 512² recording: virtual ADF from the same frames,
 the live parallax image saved at the end of the live run (reconstructed live at ×4), and the
@@ -6,7 +6,7 @@ offline parallax and OBF images of the recorded scan at the calibrated geometry,
 Bottom row, the boxed region: parallax at ×1 and ×4, OBF at ×4, and the ×4 power spectrum, with
 the scan's Nyquist frequency marked.
 
-    uv run python fig03_gd2o3.py [rid] [--out PATH]
+    uv run python gd2o3.py [rid] [--out PATH]
 """
 
 import argparse
@@ -53,7 +53,7 @@ def main() -> None:
         (virtual["adf"], step, "virtual ADF"),
         (c.bin2(c.lowpass(live, px, OVERVIEW_LOWPASS)), 2 * px, "parallax ×4, live"),
         (c.bin2(c.lowpass(prlx, px, OVERVIEW_LOWPASS)), 2 * px, "parallax ×4, calibrated"),
-        (c.bin2(c.lowpass(obf, px, OVERVIEW_LOWPASS)), 2 * px, "OBF ×4, calibrated"),
+        (c.bin2(c.lowpass(obf, px, OVERVIEW_LOWPASS)), 2 * px, "direct ptychography ×4"),
     ]
     i0, j0, n = CROP
     for ax, (img, size, title), letter in zip(axes[0], overview, "abcd"):
@@ -71,7 +71,7 @@ def main() -> None:
     zooms = [
         (c.lowpass(crop1, step, ZOOM_LOWPASS), step, "parallax ×1"),
         (c.lowpass(crop4, px, ZOOM_LOWPASS), px, "parallax ×4"),
-        (c.lowpass(cropo, px, ZOOM_LOWPASS), px, "OBF ×4"),
+        (c.lowpass(cropo, px, ZOOM_LOWPASS), px, "direct ptychography ×4"),
     ]
     for ax, (img, size, title), letter in zip(axes[1][:3], zooms, "efg"):
         c.show_image(ax, img, size, scalebar=5, unit="nm")
@@ -101,7 +101,7 @@ def main() -> None:
         fig.savefig(args.out, bbox_inches="tight", pad_inches=0.02)
         print(args.out)
     else:
-        print(c.savefig(fig, "fig03_gd2o3", panel=False))
+        print(c.savefig(fig, "gd2o3", panel=False))
 
 
 if __name__ == "__main__":

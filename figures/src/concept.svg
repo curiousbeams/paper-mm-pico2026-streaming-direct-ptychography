@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Figure 1. Panels are made by scripts/fig01_concept.py (figures/panels/fig01_*);
-     export with: inkscape figures/src/fig01.svg -export-type=pdf -export-filename=figures/fig01.pdf -->
+<!-- Concept figure. Panels are made by scripts/concept.py (figures/panels/concept_*);
+     export with: inkscape figures/src/concept.svg -export-type=pdf -export-filename=figures/concept.pdf -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="174mm" height="70mm" viewBox="0 0 174 70">
   <defs>
@@ -27,7 +27,7 @@
   <text class="title" x="4" y="3.2">Blind acquisition for offline ptychography</text>
 
   <g id="a1">
-    <image xlink:href="../panels/fig01_adf.png" x="2" y="6" width="16" height="16" preserveAspectRatio="none"/>
+    <image xlink:href="../panels/concept_adf.png" x="2" y="6" width="16" height="16" preserveAspectRatio="none"/>
     <line class="bar" x1="3" y1="20.6" x2="6.16" y2="20.6"/>
     <text class="barlabel" x="3" y="19.8">10 nm</text>
     <text class="label" x="10" y="25.5" text-anchor="middle">focus on the</text>
@@ -36,14 +36,14 @@
   <line class="flow" x1="19" y1="14" x2="26" y2="14"/>
   <g id="a2">
     <rect class="boxgray" x="27" y="6" width="16" height="16" rx="1.2"/>
-    <text class="boxtext" x="35" y="13.2" text-anchor="middle">C10 = −30 nm</text>
+    <text class="boxtext" x="35" y="13.2" text-anchor="middle">C<tspan baseline-shift="sub" font-size="70%">1,0</tspan> = −30 nm</text>
     <text class="boxtext" x="35" y="15.8" text-anchor="middle">(nominal)</text>
     <text class="label" x="35" y="25.5" text-anchor="middle">blank the beam,</text>
     <text class="label" x="35" y="28.1" text-anchor="middle">set the defocus</text>
   </g>
   <line class="flow" x1="44" y1="14" x2="51" y2="14"/>
   <g id="a3">
-    <image xlink:href="../panels/fig01_frame.png" x="52" y="6" width="16" height="16" preserveAspectRatio="none"/>
+    <image xlink:href="../panels/concept_frame.png" x="52" y="6" width="16" height="16" preserveAspectRatio="none"/>
     <line class="bar" x1="53" y1="20.6" x2="57.97" y2="20.6"/>
     <text class="barlabel" x="53" y="19.8">30 mrad</text>
     <text class="label" x="60" y="25.5" text-anchor="middle">record the</text>
@@ -52,7 +52,7 @@
   <line class="flow" x1="69" y1="14" x2="76" y2="14"/>
   <g id="a4">
     <rect class="boxgray" x="77" y="6" width="16" height="16" rx="1.2"/>
-    <text class="boxtext" x="85" y="11.9" text-anchor="middle">true C10, A1</text>
+    <text class="boxtext" x="85" y="11.9" text-anchor="middle">true C<tspan baseline-shift="sub" font-size="70%">1,0</tspan>, C<tspan baseline-shift="sub" font-size="70%">1,2</tspan></text>
     <text class="boxtext" x="85" y="14.5" text-anchor="middle">known only</text>
     <text class="boxtext" x="85" y="17.1" text-anchor="middle">afterwards</text>
     <text class="label" x="85" y="25.5" text-anchor="middle">iterative ptychography,</text>
@@ -64,7 +64,7 @@
   <text class="title" x="4" y="36.2">Streaming direct ptychography: tune at the acquisition parameters</text>
 
   <g id="b1">
-    <image xlink:href="../panels/fig01_frame.png" x="2" y="39" width="16" height="16" preserveAspectRatio="none"/>
+    <image xlink:href="../panels/concept_frame.png" x="2" y="39" width="16" height="16" preserveAspectRatio="none"/>
     <line class="bar" x1="3" y1="53.6" x2="7.97" y2="53.6"/>
     <text class="barlabel" x="3" y="52.8">30 mrad</text>
     <text class="label" x="10" y="58.5" text-anchor="middle">scan at the</text>
@@ -76,15 +76,15 @@
     <text class="boxtext" x="35" y="44.6" text-anchor="middle">frames stream</text>
     <text class="boxtext" x="35" y="47.2" text-anchor="middle">into GPU</text>
     <text class="boxtext" x="35" y="49.8" text-anchor="middle">memory</text>
-    <text class="label" x="35" y="58.5" text-anchor="middle">parallax and OBF,</text>
+    <text class="label" x="35" y="58.5" text-anchor="middle">phase images,</text>
     <text class="label" x="35" y="61.1" text-anchor="middle">frame by frame</text>
   </g>
   <line class="flow" x1="44" y1="47" x2="51" y2="47"/>
   <g id="b3">
-    <image xlink:href="../panels/fig01_live_tuned.png" x="52" y="39" width="16" height="16" preserveAspectRatio="none"/>
+    <image xlink:href="../panels/concept_live_tuned.png" x="52" y="39" width="16" height="16" preserveAspectRatio="none"/>
     <line class="bar" x1="53" y1="53.6" x2="56.16" y2="53.6"/>
     <text class="barlabel" x="53" y="52.8">20 nm</text>
-    <image xlink:href="../panels/fig01_fft_tuned.png" x="69" y="39" width="16" height="16" preserveAspectRatio="none"/>
+    <image xlink:href="../panels/concept_fft_tuned.png" x="69" y="39" width="16" height="16" preserveAspectRatio="none"/>
     <line class="bar" x1="70" y1="53.6" x2="73.95" y2="53.6"/>
     <text class="barlabel" x="70" y="52.8">0.5 Å⁻¹</text>
     <text class="label" x="68.5" y="58.5" text-anchor="middle">live image and its power spectrum,</text>
@@ -93,7 +93,7 @@
   <line class="flow" x1="86" y1="47" x2="91" y2="47"/>
   <g id="b4">
     <rect class="box" x="92" y="39" width="16" height="16" rx="1.2"/>
-    <text class="boxtext" x="100" y="45.9" text-anchor="middle">tune C10, A1</text>
+    <text class="boxtext" x="100" y="45.9" text-anchor="middle">tune C<tspan baseline-shift="sub" font-size="70%">1,0</tspan>, C<tspan baseline-shift="sub" font-size="70%">1,2</tspan></text>
     <text class="boxtext" x="100" y="48.5" text-anchor="middle">on the scope</text>
   </g>
   <!-- loop back to the scan, then record -->
@@ -102,5 +102,5 @@
 
   <!-- (c) regime map -->
   <text class="letter" x="112" y="3.2">c</text>
-  <image xlink:href="../panels/fig01_regime.svg" x="113" y="3" width="61" height="64" preserveAspectRatio="xMidYMid meet"/>
+  <image xlink:href="../panels/concept_regime.svg" x="113" y="3" width="61" height="64" preserveAspectRatio="xMidYMid meet"/>
 </svg>

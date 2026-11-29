@@ -1,9 +1,9 @@
-"""Quantities for Figure 2: what one frame contributes to streaming parallax and streaming OBF.
+"""Quantities for the streaming figure: what one frame contributes to streaming parallax and direct ptychography.
 
-    uv run --group decode --group analysis python analysis/fig02_streaming.py
+    uv run --group decode --group analysis python analysis/streaming_frame.py
 
 Uses recording r04 of Gd2O3 (256² positions, 2×2 binning) at its calibrated geometry and ×4,
-with live4d's own geometry and OBF code (CPU). Writes data/derived/fig02_streaming.npz with:
+with live4d's own geometry and OBF code (CPU). Writes data/derived/streaming_frame.npz with:
 
 - `frame`: the raw frame at `position` (row, col) of the scan;
 - `bf_offsets` (M, 2): each bright-field pixel's detector offset from the disk centre (pixels);
@@ -91,7 +91,7 @@ def main() -> None:
     m0, m1 = image.shape[0] // 2, image.shape[1] // 2
     contribution = image[m0 - reach:m0 + reach + 1, m1 - reach:m1 + reach + 1]
 
-    out = common.DERIVED / "fig02_streaming.npz"
+    out = common.DERIVED / "streaming_frame.npz"
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         out, frame=frame.astype(np.float32), position=np.asarray(POSITION),

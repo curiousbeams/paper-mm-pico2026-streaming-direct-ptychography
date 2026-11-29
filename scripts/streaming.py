@@ -1,8 +1,8 @@
-"""Figure 2 data panels: what one frame contributes to streaming parallax and streaming OBF.
+"""Streaming figure data panels: what one frame contributes to streaming parallax and direct ptychography.
 
-Reads data/derived/fig02_streaming.npz (analysis/fig02_streaming.py) and writes
-figures/panels/fig02_frame.svg; the figure is figures/src/fig02.svg, exported to
-figures/fig02.pdf.
+Reads data/derived/streaming_frame.npz (analysis/streaming_frame.py) and writes
+figures/panels/streaming_frame.svg; the figure is figures/src/streaming.svg, exported to
+figures/streaming.pdf.
 
 (b) parallax: the frame on the detector, the parallax shift of each bright-field pixel, and the
     frame's deposit on the ×4 output grid around its scan position (scan grid in gray).
@@ -28,7 +28,7 @@ def detector_image(offsets: np.ndarray, values: np.ndarray, shape, center) -> np
 
 def main() -> None:
     c.set_style()
-    d = np.load(c.DERIVED / "fig02_streaming.npz")
+    d = np.load(c.DERIVED / "streaming_frame.npz")
     frame = d["frame"][:, ::-1]                           # the canonical (unflipped) frame
     center = (d["center"][0], frame.shape[1] - 1 - d["center"][1])
     offsets, shifts = d["bf_offsets"], d["shifts"]
@@ -109,7 +109,7 @@ def main() -> None:
     for ax in axes:
         ax.set_xticks([])
         ax.set_yticks([])
-    out = c.PANELS / "fig02_frame.svg"
+    out = c.PANELS / "streaming_frame.svg"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, bbox_inches="tight", pad_inches=0.01)
     fig.savefig(out.with_suffix(".pdf"), bbox_inches="tight", pad_inches=0.01)

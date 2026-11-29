@@ -1,4 +1,4 @@
-"""Figure 5: stills from the screen recording of a live run, while the microscope is tuned.
+"""Live-stills figure: stills from the screen recording of a live run, while the microscope is tuned.
 
 The live run before recording r10 (Gd2O3, 512² positions at 1.98 Å, 50 µs, unbinned, ×4): the
 viewer's phase-flipped parallax image (top) and its power spectrum (bottom), as displayed, at
@@ -45,7 +45,7 @@ def main() -> None:
         c.panel_label(ax, next(letters))
     axes[0][0].set_ylabel("parallax ×4, live")
     axes[1][0].set_ylabel("power spectrum")
-    print(c.savefig(fig, "fig05_live", panel=False))
+    print(c.savefig(fig, "live_stills", panel=False))
 
 
 if __name__ == "__main__":

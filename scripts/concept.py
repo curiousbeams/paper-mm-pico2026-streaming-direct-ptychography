@@ -1,7 +1,7 @@
-"""Figure 1 data panels: the sampling regime map and the thumbnails of the workflow schematic.
+"""Concept figure data panels: the sampling regime map and the thumbnails of the workflow schematic.
 
-The figure itself is figures/src/fig01.svg (vector art placing these panels), exported to
-figures/fig01.pdf with Inkscape.
+The figure itself is figures/src/concept.svg (vector art placing these panels), exported to
+figures/concept.pdf with Inkscape.
 
 Regime map: each acquisition's scan step relative to the Nyquist step of the full bright-field
 band, λ/(4α), against its probe diameter relative to the diffraction limit λ/α. The probe
@@ -76,7 +76,7 @@ def regime_map() -> None:
     ax.set_xlabel("scan step / Nyquist step")
     ax.set_ylabel("probe diameter / diffraction limit")
     for ext in ("svg", "pdf"):
-        out = c.PANELS / f"fig01_regime.{ext}"
+        out = c.PANELS / f"concept_regime.{ext}"
         out.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
@@ -84,7 +84,7 @@ def regime_map() -> None:
 
 def save_thumbnail(img: np.ndarray, name: str, cmap: str | None = "gray",
                    limits: tuple[float, float] | None = None) -> None:
-    out = c.PANELS / f"fig01_{name}.png"
+    out = c.PANELS / f"concept_{name}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     if img.ndim == 3:
         plt.imsave(out, np.clip(img, 0, 1))
@@ -97,11 +97,11 @@ def thumbnails() -> None:
     # the HAADF-like view used to focus: virtual ADF of the in-focus Gd2O3 recording
     adf = np.load(c.DERIVED / c.SESSIONS["Gd2O3"] / "r03_256_bin_20us_infocus" / "virtual.npz")["adf"]
     save_thumbnail(adf, "adf")
-    # one raw frame of the recording in Fig. 3 (log scale)
+    # one raw frame of the recording in the Gd2O3 figure (log scale)
     frames = np.load(c.DERIVED / c.SESSIONS["Gd2O3"] / "r10_512_unbin_50us" / "virtual.npz")["frames"]
     frame = np.log1p(frames[len(frames) // 2])
     save_thumbnail(frame, "frame", cmap="gray", limits=(0, np.percentile(frame, 99.9)))
-    # the live viewer before and after tuning (Fig. 5)
+    # the live viewer before and after tuning (the live-stills figure)
     video = c.DATA / "Gd2O3" / (c.recording("Gd2O3", "r10_512_unbin_50us")["stem"] + ".mp4")
     for t, tag in [(24, "detuned"), (92, "tuned")]:
         save_thumbnail(c.video_frame(video, t, (1411, 1411, 474, 100), 400), f"live_{tag}")
@@ -112,7 +112,7 @@ def main() -> None:
     c.set_style()
     regime_map()
     thumbnails()
-    print(c.export_svg("fig01"))
+    print(c.export_svg("concept"))
     for label, energy, semiangle, step, c10, group in ACQUISITIONS:
         x, y, overlap = regime_coordinates(energy, semiangle, step, c10)
         print(f"{group:10s} {label:28s} step/Nyquist {x:6.2f}  diameter/limit {y:6.1f}"
