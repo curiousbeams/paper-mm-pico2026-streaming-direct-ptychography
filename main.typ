@@ -180,7 +180,7 @@ We consider only the defocus $C_(1,0)$, with $C_(1,0) < 0$ denoting under-focus,
 
 == Streaming parallax
 
-The phase-flipped parallax image is given by @Varnavides_2026_abcs @Varnavides_2026_relaxing
+The phase-flipped parallax image is @Varnavides_2026_abcs @Varnavides_2026_relaxing
 $
   tilde(phi)_text("prlx")(bold(q)) = op("sgn")[sin chi(bold(q))] sum_bold(k) G(bold(q), bold(k)) upright(e)^(-upright(i) nabla_bold(k) chi(bold(k)) dot bold(q)),
 $ <eq:parallax>
@@ -193,8 +193,8 @@ with the parallax shift $bold(Delta)(bold(k)) = nabla_bold(k) chi(bold(k)) \/ 2 
 Each frame therefore contributes its bright-field intensities as point deposits at $bold(R) + bold(Delta)(bold(k))$, its scan position displaced by each pixel's parallax shift (@fig:streaming b).
 
 We accumulate the deposits on an output grid finer than the scan by a factor $U$, not necessarily an integer, rounding the scan positions and parallax shifts to the nearest output pixel.
-Because the shifts differ between pixels, one frame's deposits land on different sub-pixels of the output grid, and this diversity recovers frequencies beyond the scan's Nyquist frequency @Varnavides_2026_relaxing.
-The construction is related to the shadow montage algorithm @Seifer_2021 @Seifer_2026, when written frame by frame.
+Because the shifts differ between pixels, one frame's deposits land on different output sub-pixels, and this diversity recovers frequencies beyond the scan's Nyquist frequency @Varnavides_2026_relaxing.
+Written frame by frame, the construction relates to the shadow montage algorithm @Seifer_2021 @Seifer_2026.
 
 Since the phase flip in @eq:deposit and any further Fourier filters act on the accumulated image, by linearity they are applied only when the image is read out.
 To follow the microscope while it scans continuously, `live4d` stores the bright-field values of the newest frame at each scan position.
@@ -218,7 +218,7 @@ The same stored frames allow exact retuning: when $C_(1,0)$, $C_(1,2)$, or the r
 == Streaming direct ptychography
 
 Direct ptychography is the umbrella term for a class of algorithms that, under the WPOA, deconvolve the aperture overlap from the measured intensities @Varnavides_2026_abcs.
-Here we use the weighting of OBF imaging, which normalizes the coherent sum over the bright-field pixels by the root-mean-square overlap @Ooe_2021 @Ooe_2024,
+Here we use the OBF weighting, which normalizes the coherent sum over the bright-field pixels by the root-mean-square overlap @Ooe_2021 @Ooe_2024,
 $
   tilde(phi)_text("ptycho")(bold(q)) = (sum_bold(k) Gamma^*(bold(q), bold(k)) G(bold(q), bold(k))) / sqrt(sum_bold(k) abs(Gamma(bold(q), bold(k)))^2),
 $ <eq:ptycho>
@@ -238,7 +238,7 @@ The denominator of @eq:ptycho, the Gram, does not depend on the data, and is bui
 The cost per frame therefore does not grow with the scan, allowing direct ptychography to stream.
 The streaming implementation is a port of the correlation route of `quantem` @quantem, with which it agrees to numerical precision on identical inputs.
 
-We use the OBF weighting rather than that of SSB, whose normalization by $abs(Gamma(bold(q), bold(k)))$ at each detector pixel is not a product of probe values and so does not reduce to a cross-correlation, or that of the matched filter, which raises the transfer to unity by amplifying the noise where the overlap is weak.
+We use the OBF weighting rather than that of SSB, whose normalization by $abs(Gamma(bold(q), bold(k)))$ per detector pixel is not a product of probe values and does not reduce to a cross-correlation, or the matched filter's, which raises the transfer to unity by amplifying the noise where the overlap is weak.
 All three have a similar spectral signal-to-noise ratio, and the OBF weighting leaves the noise white @Varnavides_2026_ssnr @Varnavides_2026_abcs.
 
 Real-space formulations instead convolve the data with kernels that span the probe, so their cost grows with the probe diameter $2 abs(C_(1,0)) alpha$ in units of the output pixel, and hence with both the defocus and the upsampling @LalandecRobert_2026.
@@ -458,7 +458,8 @@ The geometry calibrated from a live session then seeds iterative ptychography di
 
 #bibliography(
   "references.bib",
-  style: "american-geophysical-union"
+  // style: "american-geophysical-union"
+  style: "harvard-cite-them-right"
 )
 
 #figure(
