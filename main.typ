@@ -320,7 +320,7 @@ Over the full field of view, the direct ptychography reconstruction carries less
 
 == Manual tuning to the target defocus
 
-@fig:live shows four moments of the live run before recording 10, taken from Supplementary Video S2.
+@fig:live shows four snapshots from the live run leading up to recording 10, taken from Supplementary Video S2.
 The run started with the objective 66 nm under-focus by the microscope's readout and with the twofold astigmatism $C_(1,2)$ detuned, while `live4d` reconstructed at the target geometry, $C_(1,0) = -300$ Å.
 The operator corrected $C_(1,2)$ and then the defocus on the microscope, using the live image and its power spectrum.
 As the microscope approached the target, the streaks of the astigmatic power spectrum (@fig:live e, f) gave way to an isotropic one (@fig:live g, h), and the particles came into view across the field (@fig:live d).
