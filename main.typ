@@ -34,6 +34,7 @@
     title: [
       Streaming Parallax Imaging and Direct Ptychography for Tuning Defocused, Large-Step 4D-STEM Scans
     ],
+    short-title: "Streaming Parallax Imaging and Direct Ptychography",
     abstract: [
       Parallax imaging and direct ptychography recover the specimen phase from four-dimensional scanning transmission electron microscopy (4D-STEM) data with high dose efficiency and in a single pass, often fast enough to keep up with the detector.
       Yet live microscope tuning is routinely performed with annular detectors, and the few demonstrations of streaming phase imaging have used focused probes and dense steps, where annular detectors often suffice.
@@ -449,6 +450,19 @@ Event-based detectors, which report individual electron arrivals rather than fra
 An event-based implementation pays off only when a frame holds far fewer counts than there are bright-field pixels, that is, at very low dose or short dwell.
 Even in our lowest-dose recording, Gd#sub[2]O#sub[3] recording 7 at 3.4 × 10#super[3] e/Å#super[2] with a 10 µs dwell and 2 × 2 binning, a frame holds about 13,000 counts over about 2,800 bright-field pixels, so dense frames are cheaper here.
 
+#figure(
+  image("figures/iterative_ptychography.pdf", width: 100%),
+  placement: bottom,
+  scope: "parent",
+  caption: [
+    *Multislice ptychography of a SrTiO#sub[3] recording tuned with `live4d`, against direct ptychography.*
+    Recording 9, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 50 µs, and no binning, over its central 128#super[2] positions.
+    (a--d) Direct ptychography at ×4, resampled onto the multislice grid: the field, a 2 nm region with one unit cell, the unit-cell average over the field, and the power spectrum with the scan's Nyquist frequency marked.
+    A and B are the cation columns, and O the pure O columns.
+    (e--h) The same for the projected phase of the multislice reconstruction, the sum of its 18 slices, with the L1 step.
+  ],
+) <fig:iterative>
+
 = Conclusions
 
 In this work, we have shown that parallax imaging and direct ptychography can be streamed frame by frame, keeping up with a pixelated detector at up to 120 kHz and giving the operator a phase image at the acquisition parameters of interest.
@@ -463,15 +477,3 @@ The geometry calibrated from a live session then seeds iterative ptychography di
   style: "springer-basic-author-date"
 )
 
-#figure(
-  image("figures/iterative_ptychography.pdf", width: 100%),
-  placement: top,
-  scope: "parent",
-  caption: [
-    *Multislice ptychography of a SrTiO#sub[3] recording tuned with `live4d`, against direct ptychography.*
-    Recording 9, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 50 µs, and no binning, over its central 128#super[2] positions.
-    (a--d) Direct ptychography at ×4, resampled onto the multislice grid: the field, a 2 nm region with one unit cell, the unit-cell average over the field, and the power spectrum with the scan's Nyquist frequency marked.
-    A and B are the cation columns, and O the pure O columns.
-    (e--h) The same for the projected phase of the multislice reconstruction, the sum of its 18 slices, with the L1 step.
-  ],
-) <fig:iterative>
