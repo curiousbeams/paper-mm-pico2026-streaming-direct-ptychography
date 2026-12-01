@@ -63,4 +63,4 @@ In the order of the paper:
 | `defocus_tuning.py` | offline calibration |
 | `autotune.py` | a recording streamed through the detector simulator (`data/derived/autotune/walk`) |
 | `srtio3.py` | `analysis/virtual_detectors.py`, offline reconstructions |
-| `iterative_ptychography.py` | `analysis/ptyrad_recon.py` |
+| `iterative_ptychography.py` | multislice reconstructions in `data/derived/iterative/sto_multislice` (see its README) |

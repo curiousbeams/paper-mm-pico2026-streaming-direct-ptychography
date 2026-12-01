@@ -385,8 +385,10 @@ The lamella scatters strongly with its diffraction patterns showing Kikuchi band
 Acquisitions in the defocused, large-step regime are often analyzed using offline iterative ptychography, which starts from the same geometry as the direct methods: the scan rotation and step, and the defocus and astigmatism of the probe.
 @fig:iterative takes the central 128#super[2] positions of SrTiO#sub[3] recording 9, at a 0.988 Å step and a 15 nm under-focus target, and reconstructs them by multislice ptychography @Maiden_2012 @Chen_2021 with an in-house code under development, at the geometry calibrated from its live session.
 The model is 54 nm thick in 18 slices of 3 nm, and the probe, of four mixed-state modes of equal weight @Thibault_2013 @Chen_2020, starts from the calibrated $C_(1,0) = -144$ Å, referred to mid-thickness, with the scan step reduced by 1.5% and 3.8% along the slow and fast axes.
-The crystal lies about 3.5 mrad off the zone axis, which we map over the field from the position-averaged diffraction patterns of the same recording and model as a tilted propagation between the slices.
+The crystal lies about 5 mrad off the zone axis, which we map over the field from the position-averaged diffraction patterns of the same recording and model as a tilted propagation between the slices.
 The probe is refined slowly and held fixed for the last 25 of 125 iterations in batches of 64 positions, and the positions are not refined.
+In the last 15 iterations, an L1 step lowers the projected phase above its floor by up to 0.06 rad per iteration.
+It removes the faint bridges between neighboring columns but also weakens the O columns, which remain visible without it (Supplementary Figure S1).
 
 #figure(
   image("figures/autotune.pdf", width: 100%),
@@ -402,10 +404,10 @@ The probe is refined slowly and held fixed for the last 25 of 125 iterations in 
   ],
 ) <fig:autotune>
 
-The reconstruction converges to the lattice of the ×4 direct ptychography image, with the same reflections beyond the scan's Nyquist frequency (@fig:iterative c, f).
-Its power spectrum extends to reflections at about 0.87 Å.
-The reconstruction also resolves the O columns between the cation columns, which direct ptychography does not, while the Sr and TiO columns look alike.
-We note the reconstruction took 55 min on one H200 GPU, while the acquisition of these positions took only 0.8 s.
+The reconstruction converges to the lattice of the ×4 direct ptychography image (@fig:iterative a, e).
+Unlike direct ptychography, it resolves the O columns between the cation columns, while the Sr and TiO columns look alike (@fig:iterative b, f).
+In the unit-cell average, the O sites stand out from the bridges between O and cation columns, whereas in direct ptychography they are fainter than the bridges (@fig:iterative c, g).
+We note the reconstruction took 55 min on one H200 GPU shared with other jobs, while the acquisition of these positions took only 0.8 s.
 
 = Discussion
 
@@ -426,7 +428,6 @@ The direct methods determine the defocus only relative to the scan step, since t
 In our recordings, the lattice spacings indicate that the nominal step is about 3% too large for SrTiO#sub[3] and 5% for Gd#sub[2]O#sub[3], so the calibrated $C_(1,0)$ carries the same error, and an absolute scale needs an internal standard.
 In principle, the shadow image in each frame offers a measurement independent of the step size, since its Fresnel fringes fix the defocus and its shift between neighboring positions fixes the step @Lorenzen_2026.
 At our defocus of about nine depths of field, however, too few fringes survive to fit.
-
 
 #figure(
   image("figures/srtio3.pdf", width: 100%),
@@ -463,13 +464,14 @@ The geometry calibrated from a live session then seeds iterative ptychography di
 )
 
 #figure(
-  image("figures/iterative_ptychography.pdf", width: 90%),
+  image("figures/iterative_ptychography.pdf", width: 100%),
   placement: top,
   scope: "parent",
   caption: [
-    *Iterative ptychography of a SrTiO#sub[3] recording tuned with `live4d`, against direct ptychography.*
-    Recording 9, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 50 µs, and no binning, over its central 128#super[2] positions and at the calibrated $C_(1,0) = -144$ Å.
-    (a--c) Direct ptychography at ×4 over the field, the boxed region, and the power spectrum of (a).
-    (d--f) The same for the projected phase (sum of the 18 slices) of a multislice reconstruction (four probe modes, 125 iterations, the crystal tilt in the propagator), registered to (a).
+    *Multislice ptychography of a SrTiO#sub[3] recording tuned with `live4d`, against direct ptychography.*
+    Recording 9, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 50 µs, and no binning, over its central 128#super[2] positions.
+    (a--d) Direct ptychography at ×4, resampled onto the multislice grid: the field, a 2 nm region with one unit cell, the unit-cell average over the field, and the power spectrum with the scan's Nyquist frequency marked.
+    A and B are the cation columns, and O the pure O columns.
+    (e--h) The same for the projected phase of the multislice reconstruction, the sum of its 18 slices, with the L1 step.
   ],
 ) <fig:iterative>

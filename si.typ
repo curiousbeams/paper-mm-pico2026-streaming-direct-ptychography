@@ -18,6 +18,19 @@
   ],
 ) <tab:streaming-statistics>
 
+#figure(
+  image("figures/si/iterative_ptychography_l1.pdf", width: 100%),
+  supplement: [Supplementary Figure],
+  numbering: "S1",
+  caption: [
+    *Multislice ptychography of SrTiO#sub[3] recording 9 without and with the L1 step.*
+    (a--d) Without the L1 step: the same run as in Figure 9 of the main text up to iteration 110, then 15 plain iterations.
+    (e--h) With the L1 step, as in Figure 9.
+    The columns are as in Figure 9: the field, a 2 nm region with one unit cell, the unit-cell average over the field, and the power spectrum with the scan's Nyquist frequency marked.
+    The L1 step removes the faint bridges between O and cation columns but also weakens the O columns.
+  ],
+) <fig:l1>
+
 == Supplementary Videos
 
 The videos are screen recordings of the `live4d` viewer, in which direct ptychography is labeled OBF.
