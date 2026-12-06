@@ -114,6 +114,7 @@ Two recent developments make this practical: pixelated detectors now reach frame
 
 Since a whole 4D-STEM acquisition can now take under a second and be processed about as quickly, the term "live" is used rather loosely in the literature.
 Here, we use _streaming_ for methods that can update the reconstruction one probe position at a time as the frames arrive, although in practice the frames are processed in batches, since a 10 µs frame is far shorter than any useful display interval.
+// BK: We process the frames in batches, not one by one. The batches are also what makes the GPU fast. So I suggest this sentence: "Here, we use streaming for methods in which each frame's contribution is independent of the rest of the scan, so that the reconstruction can be updated as the frames arrive. In practice, the frames are processed in batches."
 To show what this would look like for a defocused, large-step acquisition, we passed the frames of a recorded cryo acquisition of apoferritin @Kucukoglu_2024 through `live4d`, the GPU streaming framework presented in this work, simulating a streamed acquisition (@fig:apoferritin).
 At 300 kV, its 4 mrad probe at 1.56 µm defocus is about 125 Å across, scanned over 128#super[2] positions at a 20 Å step.
 The parallax image builds up as the scan proceeds (@fig:apoferritin a--d), and at ×4 it resolves the protein shells (@fig:apoferritin g), with signal beyond the scan's Nyquist frequency of 0.025 Å#super[−1] (@fig:apoferritin h).
@@ -136,6 +137,7 @@ Live and streaming phase imaging has a long history, from integrated differentia
 OBF has also been developed from segmented to pixelated detectors with live imaging in view @Ooe_2021 @Ooe_2023 @Ooe_2024 @Ooe_2026.
 Most recently, an event-based WDD has decoupled the reconstruction grid from the scan @LalandecRobert_2026.
 Like most of these demonstrations, it used a focused probe and dense scan steps, and it notes that a strongly defocused probe makes its real-space kernels too large to compute.
+// BK: A small change. Their paper says the kernels become too large for the GPU memory. I suggest: "too large to compute on a GPU".
 Beyond the direct methods, iterative ptychography has been run live with X-rays, where stage movement makes acquisitions take much longer @Babu_2023 @Weber_2024, and 4D-STEM data have been streamed to a supercomputing facility, electron-counted on arrival, and analyzed afterward @Welborn_2024.
 
 At the same time, a different acquisition regime is becoming increasingly popular for iterative ptychography, in which a defocused probe is scanned with a large step @Hue_2010 @Song_2019 @Chen_2020 @Chen_2021 @Pei_2023 @Kucukoglu_2024.
@@ -209,6 +211,7 @@ The same stored frames allow exact retuning: when $C_(1,0)$, $C_(1,2)$, or the r
   caption: [
     *Streaming parallax and direct ptychography.*
     (a) Detector frames reach GPU memory, compressed over the network or by RDMA, where they are decoded and batched. 
+    // BK: Same point as in the Streaming pipeline section. I suggest: "compressed over ZeroMQ or uncompressed by RDMA".
     Each batch can update the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator. 
     The browser viewer shows the images, their power spectra, and the pipeline's streaming statistics. 
     (b) Parallax, for one frame of Gd#sub[2]O#sub[3] recording 4: the frame on the detector, the parallax shift of each bright-field pixel, and the frame's deposit on the ×4 output grid around its scan position.
@@ -249,6 +252,7 @@ In both streaming algorithms, the cost per frame depends on the number of bright
 == Streaming pipeline
 
 `live4d` receives the detector frames into GPU memory, either compressed over the network and decoded on the GPU or directly by RDMA, using NVIDIA Holoscan @Holoscan (@fig:streaming a).
+// BK: Both ways use the network, so "over the network or by RDMA" can confuse the reader. The real difference is: ZeroMQ sends compressed frames, and RDMA sends uncompressed frames. In November we used ZeroMQ. I suggest: "either as compressed frames over ZeroMQ, which are decompressed on the GPU, or uncompressed by remote direct memory access (RDMA). The recordings reported here used the ZeroMQ route."
 The frames are processed in batches, and each batch can update the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator.
 A browser viewer shows the images, their power spectra, and the pipeline's streaming statistics, and the operator's changes of $C_(1,0)$, $C_(1,2)$, and the rotation take effect between batches.
 Direct ptychography is given a fixed share of the time between batches, by default 40%, and halves it while the parallax branch falls behind, so it never stalls the ingestion of frames.
@@ -364,7 +368,8 @@ None of the 655,360 frames was dropped.
   scope: "parent",
   caption: [
     *Tuning the microscope to the target defocus with the live reconstruction.*
-    (a) Each recording with a live tuning run: the defocus when the live run started (open circles) and at the recording (filled), as offsets from the target $C_(1,0)$. 
+    (a) Each recording with a live tuning run: the defocus when the live run started (open circles) and at the recording (filled), as offsets from the target $C_(1,0)$.
+    // BK: Two questions. 1) What do the star (*) and the dotted arrow at Gd2O3 recording 5 mean? Can we explain them in the caption? 2) Gd2O3 recordings 2 and 6 also had a live run (see Table 1), but they are not in this panel. Is this on purpose?
     The start is the microscope's objective focus at that moment, converted with the session's readout model, and the end is the offline calibration of the recording. 
     The band is ± one depth of field, $lambda\/alpha^2$. 
     (b) The microscope's defocus readout, relative to the operator's zero at the sharpest HAADF image, against the calibrated $C_(1,0)$ of every recording, corrected for each session's drift. 
@@ -447,7 +452,9 @@ Automatic tuning likewise runs in its own share of the time, and at present it d
 An obvious next step is to drive the lenses from the fitted values, so that the pipeline tunes the microscope itself, as automated aberration correction by Bayesian optimization does @Pattison_2025, but with the defocus and astigmatism measured from the frames rather than optimized over.
 
 Event-based detectors, which report individual electron arrivals rather than frames @Jannis_2022, could be streamed in the same way, since both reconstructions are linear in the measured intensities and so apply per electron as well as per frame @OLeary_2020.
+// BK: A question about this reference. I think O'Leary 2020 used frames, not single electrons. Philipp's 2022 paper used electron events. Maybe it fits better here? Philipp can tell us.
 An event-based implementation pays off only when a frame holds far fewer counts than there are bright-field pixels, that is, at very low dose or short dwell.
+// BK: I would like to change this sentence and the next one. They sound like we judge event-based detectors, so I want to avoid that. I suggest we only say how the cost works and give our numbers: "Processing per event costs in proportion to the counts in a frame, and processing per frame in proportion to the number of bright-field pixels. In our recordings, a frame holds at least 13,000 counts over about 2,800 bright-field pixels, so we process per frame, which is cheaper."
 Even in our lowest-dose recording, Gd#sub[2]O#sub[3] recording 7 at 3.4 × 10#super[3] e/Å#super[2] with a 10 µs dwell and 2 × 2 binning, a frame holds about 13,000 counts over about 2,800 bright-field pixels, so dense frames are cheaper here.
 
 #figure(
