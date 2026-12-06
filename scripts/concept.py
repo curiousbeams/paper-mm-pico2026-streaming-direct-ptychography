@@ -59,6 +59,11 @@ def regime_map() -> None:
         ax.plot(xs, overlap * xs / 4, color="0.75", lw=0.6, zorder=1)
         ax.text(xlim[1] / 1.08, overlap * xlim[1] / 4 / 1.7, f"{overlap} step" + "s" * (overlap > 1),
                 color="0.5", fontsize=5.5, ha="right", va="top")
+    # earlier live phase imaging: focused probes and dense steps, mostly without reported steps,
+    # so shown as a region; the event-based WDD acquisitions, whose steps are reported, as squares
+    ax.fill_between([xlim[0], 1.5], ylim[0], 2.1, color="0.9", lw=0, zorder=0)
+    ax.text(0.12, 2.0, "earlier live demonstrations\n(focused probe)", color="0.35", fontsize=5.5,
+            va="top", linespacing=1.0)
     for label, energy, semiangle, step, c10, group in ACQUISITIONS:
         x, y, _ = regime_coordinates(energy, semiangle, step, c10)
         if group == "this work":
@@ -68,7 +73,6 @@ def regime_map() -> None:
                         color="#1f6fb4", ha=ha, va="center" if offset[1] < 3 else "bottom")
         else:
             ax.plot(x, y, "s", mfc="white", mec="0.35", ms=3.5, mew=0.8, zorder=3)
-    ax.text(0.12, 1.18, "event-based WDD (focused)", color="0.35", fontsize=6, va="bottom")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(*xlim)

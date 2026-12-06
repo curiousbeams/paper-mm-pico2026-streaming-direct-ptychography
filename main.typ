@@ -135,7 +135,7 @@ The parallax image builds up as the scan proceeds (@fig:apoferritin a--d), and a
 
 Live and streaming phase imaging has a long history, from integrated differential phase contrast with segmented detectors @Yucelen_2018 to live SSB @Strauch_2021 @Pelz_2022, real-time integrated center of mass @Yu_2022, event-driven acquisition @Jannis_2022 @Annys_2025, live Wigner distribution deconvolution (WDD) @Bangun_2023, and the LiberTEM framework with the ARINA detector @Clausen_2023.
 OBF has also been developed from segmented to pixelated detectors with live imaging in view @Ooe_2021 @Ooe_2023 @Ooe_2024 @Ooe_2026.
-Most recently, an event-based WDD has decoupled the reconstruction grid from the scan @LalandecRobert_2026.
+Most recently, an event-based WDD has decoupled the reconstruction grid from the scan @LalandecRobert_2026 and has been run live on a Timepix4 detector @Annys_2026.
 Like most of these demonstrations, it used a focused probe and dense scan steps, and it notes that a strongly defocused probe makes its real-space kernels too large for GPU memory.
 Beyond the direct methods, iterative ptychography has been run live with X-rays, where stage movement makes acquisitions take much longer @Babu_2023 @Weber_2024, and 4D-STEM data have been streamed to a supercomputing facility, electron-counted on arrival, and analyzed afterward @Welborn_2024.
 
@@ -161,7 +161,8 @@ Finally, we reconstruct a tuned acquisition by iterative ptychography at the geo
     (b) Streaming direct ptychography: the parallax and direct ptychography images are reconstructed frame by frame at the target aberrations, so the operator can tune $C_(1,0)$ and $C_(1,2)$ on the microscope until the live image is sharp and its power spectrum isotropic, and then record.
     (c) Sampling regimes: the scan step relative to the Nyquist step of the full bright-field band, $lambda\/(4 alpha)$, against the probe diameter relative to the diffraction limit $lambda\/alpha$. 
     Diagonal lines mark equal probe overlap. 
-    Squares are event-based WDD demonstrations with a focused probe @LalandecRobert_2026, and circles are the datasets in this work.
+    The shaded region marks the focused probe and dense scan steps of most earlier live demonstrations @Strauch_2021 @Pelz_2022 @Yu_2022 @Annys_2026, with squares at the event-based WDD acquisitions whose steps are reported @LalandecRobert_2026.
+    Circles are the datasets in this work.
   ],
 ) <fig:concept>
 
