@@ -14,6 +14,16 @@
         affiliations: "Institute of Micro- and Nanostructure Research (IMN) & Center for Nanoanalysis and Electron Microscopy (CENEM), Friedrich-Alexander-Universität Erlangen-Nürnberg, IZNF, Erlangen, Germany",
       ),
       (
+        name: "Shahar Seifer",
+        orcid: "0000-0002-3168-0577",
+        affiliations: "Department of Chemical and Biological Physics, Weizmann Institute of Science, Rehovot, Israel",
+      ),
+      (
+        name: "Michael Elbaum",
+        orcid: "0000-0001-7915-5512",
+        affiliations: "Department of Chemical and Biological Physics, Weizmann Institute of Science, Rehovot, Israel",
+      ),
+      (
         name: "[ ... ]",
         // affiliations: "Department of Materials Science and Engineering, Stanford University, Stanford, CA, USA",
       ),
@@ -149,7 +159,7 @@ In this work, we stream parallax imaging and direct ptychography with `live4d`, 
 With the reconstruction set to the target aberrations, the operator tunes the defocus and astigmatism on the microscope until the live image is sharp and its power spectrum isotropic, and then records the scan.
 The framework can also fit the defocus, astigmatism, and rotation itself from the frames it holds.
 We demonstrate manual tuning on Gd#sub[2]O#sub[3] nanoparticles and on a SrTiO#sub[3] lamella, both near focus and in the defocused, large-step regime (@fig:concept c), and automatic tuning on a recording streamed back through a detector simulator.
-Finally, we reconstruct a tuned acquisition by iterative ptychography at the geometry calibrated from its live session.
+We then reconstruct a tuned acquisition by iterative ptychography at the geometry calibrated from its live session, and finally drive `live4d` from the microscope-control software SerialEM to acquire upsampled navigation maps.
 
 #figure(
   image("figures/concept.pdf", width: 100%),
@@ -248,23 +258,6 @@ Real-space formulations instead convolve the data with kernels that span the pro
 Here, the patch size is set by the detector sampling alone.
 In both streaming algorithms, the cost per frame depends on the number of bright-field pixels, not on the counts they hold, so streaming places no limit on the dose, and sparse and dense scans scale alike.
 
-== Streaming pipeline
-
-`live4d` receives the detector frames into GPU memory using NVIDIA Holoscan @Holoscan, either as compressed frames over ZeroMQ, which are decompressed on the GPU, or uncompressed by remote direct memory access (RDMA) (@fig:streaming a).
-The recordings reported here used the ZeroMQ route.
-The frames are processed in batches, and each batch can update the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator.
-A browser viewer shows the images, their power spectra, and the pipeline's streaming statistics, and the operator's changes of $C_(1,0)$, $C_(1,2)$, and the rotation take effect between batches.
-Direct ptychography is given a fixed share of the time between batches, by default 40%, and halves it while the parallax branch falls behind, so it never stalls the ingestion of frames.
-When it falls behind the detector, the frames it has not yet processed remain in the store, and it catches up when processing next becomes available.
-
-== Automatic tuning
-
-From the stored frames, `live4d` can also calibrate the aberrations and geometry, with the same method as the offline calibration.
-At a set interval, it forms virtual BF images from groups of bright-field pixels, measures their shifts by cross-correlation, and fits the 2 × 2 matrix that maps the tilt of each group to its shift, whose polar decomposition gives $C_(1,0)$, $C_(1,2)$, and the rotation, with bootstrap errors @Varnavides_2023 @quantem.
-In the "measure" mode, the viewer shows the median of the last three valid fits beside the operator's settings.
-In the "follow" mode, a fit that departs from the current geometry by more than a threshold, for $C_(1,0)$ the larger of a quarter of a depth of field and two standard errors, is applied between batches like an operator's change.
-Fits that lack contrast, as happens too near focus, or that fail the checks of the calibration are reported but not applied, and, like direct ptychography, the fit runs in its own share of the time between batches.
-
 #figure(
   include "tables/recordings.typ",
   placement: top,
@@ -276,6 +269,25 @@ Fits that lack contrast, as happens too near focus, or that fail the checks of t
   ],
 ) <tab:recordings>
 
+== Streaming pipeline
+
+`live4d` receives the detector frames into GPU memory using NVIDIA Holoscan @Holoscan, either as compressed frames over ZeroMQ, which are decompressed on the GPU, or uncompressed by remote direct memory access (RDMA) (@fig:streaming a).
+The recordings reported here used the ZeroMQ route.
+The frames are processed in batches, and each batch can update the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator.
+A browser viewer shows the images, their power spectra, and the pipeline's streaming statistics, and the operator's changes of $C_(1,0)$, $C_(1,2)$, and the rotation take effect between batches.
+Direct ptychography is given a fixed share of the time between batches, by default 40%, and halves it while the parallax branch falls behind, so it never stalls the ingestion of frames.
+When it falls behind the detector, the frames it has not yet processed remain in the store, and it catches up when processing next becomes available.
+`live4d` can also run as a service, in which one pipeline serves consecutive scans and, if set, stops after a given number of them, so that other programs can start it as one step of an automated acquisition.
+A running average of the detector frames, shown in its own viewer, helps to center the bright-field disk.
+
+== Automatic tuning
+
+From the stored frames, `live4d` can also calibrate the aberrations and geometry, with the same method as the offline calibration.
+At a set interval, it forms virtual BF images from groups of bright-field pixels, measures their shifts by cross-correlation, and fits the 2 × 2 matrix that maps the tilt of each group to its shift, whose polar decomposition gives $C_(1,0)$, $C_(1,2)$, and the rotation, with bootstrap errors @Varnavides_2023 @quantem.
+In the "measure" mode, the viewer shows the median of the last three valid fits beside the operator's settings.
+In the "follow" mode, a fit that departs from the current geometry by more than a threshold, for $C_(1,0)$ the larger of a quarter of a depth of field and two standard errors, is applied between batches like an operator's change.
+Fits that lack contrast, as happens too near focus, or that fail the checks of the calibration are reported but not applied, and, like direct ptychography, the fit runs in its own share of the time between batches.
+
 == Experimental details
 
 The recordings were taken on a Spectra microscope (Thermo Fisher Scientific) at 200 kV and a 30 mrad convergence semiangle, with a DECTRIS ARINA detector @Stroppa_2023 @Zambon_2023 at a camera length of 25 mm, unbinned (192 × 192 pixels) or with 2 × 2 binning (96 × 96 pixels).
@@ -286,6 +298,9 @@ We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a f
 Three hot pixels saturate in every frame of these recordings and were masked.
 For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
 
+// TODO: accelerating voltage, dwell time, specimen, and GPU of the navigation map
+The navigation map was acquired on a Tecnai F20 microscope (Thermo Fisher Scientific) with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
+
 = Results
 
 == Throughput
@@ -294,18 +309,6 @@ Every live run kept up with the scan, at frame rates of 18--83 kHz set by the dw
 The viewer checks for missing scan positions at the end of a scan, and in the 11 runs whose statistics include this check, none was missing (Supplementary Table S1).
 In all but one run, the median host time per batch of 512 frames was 0.7--1.2 ms, well below the 6--28 ms the detector takes to acquire it, and the pipeline held 4--16 GB of GPU memory.
 Before the sessions, we checked on the same GPU that `live4d` keeps up with the detector's maximum frame rate of 120 kHz.
-
-In the unbinned 512#super[2] runs, direct ptychography processed 15--18 thousand frames per second while the detector delivered 18.7 thousand, so it fell behind.
-No frames were lost: parallax kept up throughout, and direct ptychography later processed the frames it had fallen behind on, which remained in the store.
-Supplementary Video S1 shows live direct ptychography during one of these runs, before SrTiO#sub[3] recording 5.
-
-== Gd#sub[2]O#sub[3] nanoparticles
-
-@fig:gd2o3 shows recording 10, a 512#super[2] scan of Gd#sub[2]O#sub[3] nanoparticles at a 1.98 Å step and 50 µs per frame on the full detector, tuned live to the 30 nm under-focus target.
-The live parallax image (@fig:gd2o3 b), saved at the end of the live run, shows the same particles as the offline reconstructions at the calibrated geometry (@fig:gd2o3 c, d) over the whole 101 nm field of view.
-At ×4, the output pixel is 0.49 Å, and lattice fringes appear in the particles that lie close to a zone axis (@fig:gd2o3 f, g).
-Their reflections lie beyond the scan's Nyquist frequency of 0.25 Å#super[−1] (@fig:gd2o3 h), so they are absent from the ×1 image (@fig:gd2o3 e) and are recovered from the diversity of the bright-field pixels @Varnavides_2026_relaxing.
-Over the full field of view, the direct ptychography reconstruction carries less contrast at low spatial frequencies than the parallax reconstruction (@fig:gd2o3 d).
 
 #figure(
   image("figures/gd2o3.pdf", width: 100%),
@@ -321,6 +324,18 @@ Over the full field of view, the direct ptychography reconstruction carries less
     (h) Power spectrum of (f), with the scan's Nyquist frequency marked.
   ],
 ) <fig:gd2o3>
+
+In the unbinned 512#super[2] runs, direct ptychography processed 15--18 thousand frames per second while the detector delivered 18.7 thousand, so it fell behind.
+No frames were lost: parallax kept up throughout, and direct ptychography later processed the frames it had fallen behind on, which remained in the store.
+Supplementary Video S1 shows live direct ptychography during one of these runs, before SrTiO#sub[3] recording 5.
+
+== Gd#sub[2]O#sub[3] nanoparticles
+
+@fig:gd2o3 shows recording 10, a 512#super[2] scan of Gd#sub[2]O#sub[3] nanoparticles at a 1.98 Å step and 50 µs per frame on the full detector, tuned live to the 30 nm under-focus target.
+The live parallax image (@fig:gd2o3 b), saved at the end of the live run, shows the same particles as the offline reconstructions at the calibrated geometry (@fig:gd2o3 c, d) over the whole 101 nm field of view.
+At ×4, the output pixel is 0.49 Å, and lattice fringes appear in the particles that lie close to a zone axis (@fig:gd2o3 f, g).
+Their reflections lie beyond the scan's Nyquist frequency of 0.25 Å#super[−1] (@fig:gd2o3 h), so they are absent from the ×1 image (@fig:gd2o3 e) and are recovered from the diversity of the bright-field pixels @Varnavides_2026_relaxing.
+Over the full field of view, the direct ptychography reconstruction carries less contrast at low spatial frequencies than the parallax reconstruction (@fig:gd2o3 d).
 
 == Manual tuning to the target defocus
 
@@ -415,6 +430,58 @@ Unlike direct ptychography, it resolves the O columns between the cation columns
 In the unit-cell average, the O sites stand out from the bridges between O and cation columns, whereas in direct ptychography they are fainter than the bridges (@fig:iterative c, g).
 We note the reconstruction took 55 min on one H200 GPU shared with other jobs, while the acquisition of these positions took only 0.8 s.
 
+#figure(
+  image("figures/srtio3.pdf", width: 100%),
+  placement: top,
+  scope: "parent",
+  caption: [
+    *SrTiO#sub[3] near the [001] zone axis, in two regimes.*
+    (a--e) The near-focus set, recording 5, with 512#super[2] positions at a 0.247 Å step, a 5 nm under-focus target, 50 µs, and no binning: virtual ADF over the 12.6 nm field of view, the live parallax image and the offline parallax and direct ptychography images at ×1 over the boxed region, and the power spectrum of (c).
+    (f--j) The large-step set, recording 7, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 20 µs, and 2 × 2 binning: virtual ADF over the 25.3 nm field of view, parallax at ×1 and ×4 and direct ptychography at ×4 over the boxed region, and the power spectrum of (h), with the scan's Nyquist frequency marked.
+  ],
+) <fig:sto>
+
+== Rapid navigation with SerialEM
+
+Because `live4d` can run as a service, it can be built into automated acquisitions driven by microscope-control software such as SerialEM @Mastronarde_2005.
+One such task is navigation, in which large areas are mapped at low magnification to find the regions of interest before high-resolution imaging or tomography.
+Navigation maps can span thousands of square micrometers, yet need a pixel size of a few nanometers to recognize features such as particles, grains, and defects in materials, or organelles and the contacts between them in cells @Wolf_2014.
+With an annular detector, the pixel size is the scan step, so the time and dose of a map grow with the square of the sampling.
+Upsampled parallax imaging decouples the two, with an output pixel several times finer than the step.
+
+We implemented such a workflow with SerialEM controlling the acquisition.
+Each tile of the montage is a scan of 256#super[2] positions at a step $s = 10$ nm, with a 4 mrad convergence semiangle and an angular sampling $lambda Delta k$ of about 0.14 mrad per detector pixel.
+We set the upsampling to $U = 8$ and the defocus to
+$
+  abs(C_(1,0)) = s / (U lambda Delta k),
+$ <eq:sync>
+so that the parallax shifts of neighboring detector pixels differ by one output pixel, and each frame's deposits fill the output grid around its scan position without gaps.
+This is the synchronization condition of the shadow montage @Seifer_2026, here met at $abs(C_(1,0)) = 9$ µm, where the probe spans about seven steps.
+The image is then averaged over 2 × 2 output pixels to raise its signal-to-noise ratio, for an effective ×4 upsampling and a 2.5 nm pixel.
+At the start of a session, the operator centers the bright-field disk using the running average of the frames.
+
+A script then reads the microscope and scan settings from SerialEM, calibrates the rotation between the scan and the detector from a scan with a defocused probe, and writes both into the `live4d` configuration.
+For each map, the operator defines its center and size in the SerialEM Navigator, and a second script starts `live4d` for the number of tiles in the montage.
+`live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it adjusts the $C_(1,0)$ of the reconstruction to changes in the specimen height across the map, while the upsampling stays fixed.
+The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script assembles the parallax tiles into a map and adds it to the Navigator next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
+Adding each tile to the Navigator map as it is completed would let the operator start navigating while the montage is still running.
+For the cross-grating replica shown, each tile gives 1,024#super[2] output pixels, and the montage a map of about 4,000#super[2] pixels at 2.5 nm.
+At the same dwell time, an HAADF map at this pixel size would need 16 times as many positions, and hence 16 times the acquisition time and dose.
+
+
+#figure(
+  image("figures/iterative_ptychography.pdf", width: 100%),
+  placement: top,
+  scope: "parent",
+  caption: [
+    *Multislice ptychography of a SrTiO#sub[3] recording tuned with `live4d`, against direct ptychography.*
+    Recording 9, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 50 µs, and no binning, over its central 128#super[2] positions.
+    (a--d) Direct ptychography at ×4, resampled onto the multislice grid: the field, a 2 nm region with one unit cell, the unit-cell average over the field, and the power spectrum with the scan's Nyquist frequency marked.
+    A and B are the cation columns, and O the pure O columns.
+    (e--h) The same for the projected phase of the multislice reconstruction, the sum of its 18 slices, with the L1 step.
+  ],
+) <fig:iterative>
+
 = Discussion
 
 Streaming the reconstructions frame by frame relies on a few simplifications, which we discuss here together with the practical limits of the current implementation.
@@ -435,38 +502,26 @@ In our recordings, the lattice spacings indicate that the nominal step is about 
 In principle, the shadow image in each frame offers a measurement independent of the step size, since its Fresnel fringes fix the defocus and its shift between neighboring positions fixes the step @Lorenzen_2026.
 At our defocus of about nine depths of field, however, too few fringes survive to fit.
 
-#figure(
-  image("figures/srtio3.pdf", width: 100%),
-  placement: top,
-  scope: "parent",
-  caption: [
-    *SrTiO#sub[3] near the [001] zone axis, in two regimes.*
-    (a--e) The near-focus set, recording 5, with 512#super[2] positions at a 0.247 Å step, a 5 nm under-focus target, 50 µs, and no binning: virtual ADF over the 12.6 nm field of view, the live parallax image and the offline parallax and direct ptychography images at ×1 over the boxed region, and the power spectrum of (c).
-    (f--j) The large-step set, recording 7, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 20 µs, and 2 × 2 binning: virtual ADF over the 25.3 nm field of view, parallax at ×1 and ×4 and direct ptychography at ×4 over the boxed region, and the power spectrum of (h), with the scan's Nyquist frequency marked.
-  ],
-) <fig:sto>
-
 Direct ptychography keeps up with the detector when its deposit rate times its share of the time exceeds the frame rate.
 In the unbinned 512#super[2] runs it fell short by 4--20%, and binning, lower upsampling, or a larger share would close this gap.
 Automatic tuning likewise runs in its own share of the time, and at present it displays the measured geometry or updates the reconstruction to match the microscope.
 An obvious next step is to drive the lenses from the fitted values, so that the pipeline tunes the microscope itself, as automated aberration correction by Bayesian optimization does @Pattison_2025, but with the defocus and astigmatism measured from the frames rather than optimized over.
+Control software such as SerialEM, which already runs the navigation workflow, could provide this.
 
 Event-based detectors, which report individual electron arrivals rather than frames @Jannis_2022, could be streamed in the same way, since both reconstructions are linear in the measured intensities and so apply per electron as well as per frame @Pelz_2022.
 Processing per event costs in proportion to a frame's counts, and per frame in proportion to the number of bright-field pixels.
 In our recordings, a binned frame holds at least 13,000 counts over about 2,800 bright-field pixels, and an unbinned frame at least 66,000 over about 11,000, so processing per frame is cheaper.
 
 #figure(
-  image("figures/iterative_ptychography.pdf", width: 100%),
-  placement: bottom,
+  image("figures/serialem_navigation.png", width: 100%),
+  placement: top,
   scope: "parent",
   caption: [
-    *Multislice ptychography of a SrTiO#sub[3] recording tuned with `live4d`, against direct ptychography.*
-    Recording 9, with 256#super[2] positions at a 0.988 Å step, a 15 nm under-focus target, 50 µs, and no binning, over its central 128#super[2] positions.
-    (a--d) Direct ptychography at ×4, resampled onto the multislice grid: the field, a 2 nm region with one unit cell, the unit-cell average over the field, and the power spectrum with the scan's Nyquist frequency marked.
-    A and B are the cation columns, and O the pure O columns.
-    (e--h) The same for the projected phase of the multislice reconstruction, the sum of its 18 slices, with the L1 step.
+    *A navigation map acquired with `live4d` through SerialEM.*
+    The SerialEM Navigator after a montage of a cross-grating replica, with tiles of 256#super[2] positions at a 10 nm step, a 4 mrad semiangle, and $abs(C_(1,0)) = 9$ µm set by @eq:sync, and `live4d` in the follow mode.
+    The parallax map at ×4 and 2.5 nm per pixel (map 2-B, shown) was added automatically next to the HAADF map of the same scans at 10 nm per pixel (map 2-A).
   ],
-) <fig:iterative>
+) <fig:navigation>
 
 = Conclusions
 
@@ -475,6 +530,7 @@ This includes the defocused, large-step regime, in which acquisitions for iterat
 On Gd#sub[2]O#sub[3] nanoparticles and a SrTiO#sub[3] lamella, tuning by hand with the live image brought the defocus to within about 1.5 depths of field of the target, whereas the microscope's readout, taken at face value, was off by up to 3.7.
 With upsampling, the live images resolve lattice fringes beyond the scan's Nyquist frequency, and the pipeline can also fit the defocus, astigmatism, and rotation itself as the frames arrive.
 The geometry calibrated from a live session then seeds iterative ptychography directly, so that a tuned acquisition can go straight to offline reconstruction.
+Run under SerialEM, the same pipeline also reconstructs navigation maps during the acquisition from a sixteenth of the positions of an HAADF map at the same pixel size.
 
 #bibliography(
   "references.bib",
