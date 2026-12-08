@@ -449,7 +449,7 @@ Navigation maps can span thousands of square micrometers, yet need a pixel size 
 With an annular detector, the pixel size is the scan step, so the time and dose of a map grow with the square of the sampling.
 Upsampled parallax imaging decouples the two, with an output pixel several times finer than the step.
 
-We implemented such a workflow with SerialEM controlling the acquisition.
+We implemented such a workflow with Savvyscan @Seifer_2021 and SerialEM controlling the acquisition.
 Each tile of the montage is a scan of 256#super[2] positions at a step $s = 10$ nm, with a 4 mrad convergence semiangle and an angular sampling $lambda Delta k$ of about 0.14 mrad per detector pixel.
 We set the upsampling to $U = 8$ and the defocus to
 $
@@ -463,7 +463,7 @@ At the start of a session, the operator centers the bright-field disk using the 
 A script then reads the microscope and scan settings from SerialEM, calibrates the rotation between the scan and the detector from a scan with a defocused probe, and writes both into the `live4d` configuration.
 For each map, the operator defines its center and size in the SerialEM Navigator, and a second script starts `live4d` for the number of tiles in the montage.
 `live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it adjusts the $C_(1,0)$ of the reconstruction to changes in the specimen height across the map, while the upsampling stays fixed.
-The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script assembles the parallax tiles into a map and adds it to the Navigator next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
+The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script delivers an mrc stack to SerialEM, which assembles the parallax tiles into a map and adds it to the Navigator next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
 Adding each tile to the Navigator map as it is completed would let the operator start navigating while the montage is still running.
 For the cross-grating replica shown, each tile gives 1,024#super[2] output pixels, and the montage a map of about 4,000#super[2] pixels at 2.5 nm.
 At the same dwell time, an HAADF map at this pixel size would need 16 times as many positions, and hence 16 times the acquisition time and dose.
