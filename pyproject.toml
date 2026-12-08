@@ -8,6 +8,7 @@ dependencies = [
     "numpy",
     "scipy",
     "matplotlib",
+    "mrcfile>=1.5.4",
 ]
 
 [dependency-groups]

@@ -298,8 +298,8 @@ We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a f
 Three hot pixels saturate in every frame of these recordings and were masked.
 For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
 
-// TODO: GPU of the navigation map
-The navigation map was acquired on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 15 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
+// TODO: GPU; specimen preparation, grid, cryo holder and temperature, thickness; dose; confirm 21 µs
+The navigation map was acquired on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 21 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
 
 = Results
 
@@ -465,7 +465,10 @@ For each map, the operator defines its center and size in the SerialEM Navigator
 `live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it adjusts the $C_(1,0)$ of the reconstruction to changes in the specimen height across the map, while the upsampling stays fixed.
 The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script writes the parallax tiles to an MRC stack with their positions in the montage and adds it to the Navigator, where SerialEM assembles it into a map next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
 Adding each tile to the Navigator map as it is completed would let the operator navigate while the montage is still running.
-For the cross-grating replica shown, each tile gives 1,024#super[2] output pixels, and the 5 × 5 tiles a map of about 4,300#super[2] pixels at 2.4 nm, covering 10 µm.
+@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16 µm.
+As the bright-field disk moves across the detector during each scan, the background of the parallax tiles ramps by about 5% along each scan axis, which shows as a checkerboard in the assembled map (@fig:navigation b).
+Dividing the tiles by their average background before blending them removes it (@fig:navigation c).
+The organelles and their membranes, which the HAADF map shows only coarsely, are resolved in the parallax map (@fig:navigation d--g).
 At the same dwell time, an HAADF map at this pixel size would take 16 times the positions, time, and dose.
 
 
@@ -492,7 +495,7 @@ Higher-order aberrations, partial coherence, and multiple scattering are left to
 Including them would complicate the per-frame updates and the fit for little gain in tuning, where defocus and astigmatism are what the operator adjusts.
 
 The deposits wrap around the output grid, so a margin of about one parallax shift at the image edges is unreliable.
-Residual descan moves the bright-field disk across a large scan, which is why the apoferritin mask was kept inside the disk edge.
+Residual descan moves the bright-field disk across a large scan, which is why the apoferritin mask was kept inside the disk edge and the navigation tiles needed a flat field.
 While `live4d` does not yet correct descan, shifting each frame by the disk displacement calibrated at its position would be straightforward to add.
 The three hot pixels lie outside the bright-field disk and so do not enter parallax or direct ptychography, but they must be masked for virtual ADF images, dose estimates, and iterative reconstructions.
 With other detectors or camera lengths, dead or hot pixels can fall inside the disk, and would then need to be excluded from the bright-field mask as well.
@@ -512,13 +515,16 @@ Processing per event costs in proportion to a frame's counts, and per frame in p
 In our recordings, a binned frame holds at least 13,000 counts over about 2,800 bright-field pixels, and an unbinned frame at least 66,000 over about 11,000, so processing per frame is cheaper.
 
 #figure(
-  image("figures/serialem_navigation.png", width: 100%),
+  image("figures/serialem_navigation.pdf", width: 100%),
   placement: top,
   scope: "parent",
   caption: [
-    *A navigation map acquired with `live4d` through SerialEM.*
-    The SerialEM Navigator after a montage of a cross-grating replica, with 5 × 5 tiles of 256#super[2] positions at a 9.5 nm step, a 4 mrad semiangle, and $abs(C_(1,0)) = 9.5$ µm set by @eq:sync, and `live4d` in the follow mode.
-    The parallax map at ×4 and 2.4 nm per pixel (map 2-B, shown) was added automatically next to the HAADF map of the same scans at 9.5 nm per pixel (map 2-A).
+    *A navigation map of a vitrified cell, reconstructed live with `live4d` under SerialEM.*
+    An 8 × 8 montage of a mouse embryonic fibroblast treated with oligomycin, with tiles of 256#super[2] positions at a 9.5 nm step, a 4 mrad semiangle, and $abs(C_(1,0)) = 9.5$ µm set by @eq:sync, and `live4d` in the follow mode.
+    (a) HAADF map, recorded during the same scans and registered to the parallax map.
+    (b) Parallax map at ×4 and 2.4 nm per pixel, with the tiles placed as recorded, as in the SerialEM Navigator.
+    (c) The same tiles divided by their average background and blended in the overlaps.
+    (d--g) The boxed regions, 2 µm and 1 µm across, in HAADF and parallax.
   ],
 ) <fig:navigation>
 
