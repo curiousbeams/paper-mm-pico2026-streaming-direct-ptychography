@@ -25,6 +25,7 @@ data/Gd2O3/      2026-11-03 recordings (.dstream), microscope snapshots, viewer 
 data/STO/        2026-11-04 recordings
 data/offline/    offline calibration and reconstructions of every recording
 data/derived/    small arrays computed by analysis/ for the figures
+data/navigation/ 2026-12-06 SerialEM navigation montage on a Tecnai F20 (see its README)
 ```
 
 These data will be deposited on Zenodo at submission. Point `data` at a local copy, e.g.
@@ -64,3 +65,6 @@ In the order of the paper:
 | `autotune.py` | a recording streamed through the detector simulator (`data/derived/autotune/walk`) |
 | `srtio3.py` | `analysis/virtual_detectors.py`, offline reconstructions |
 | `iterative_ptychography.py` | multislice reconstructions in `data/derived/iterative/sto_multislice` (see its README) |
+
+The navigation figure, `figures/serialem_navigation.png`, is for now a screenshot of the SerialEM
+Navigator (`data/navigation/Fig.10.png`) rather than the output of a script.

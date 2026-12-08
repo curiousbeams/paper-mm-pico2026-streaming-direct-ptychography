@@ -298,8 +298,8 @@ We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a f
 Three hot pixels saturate in every frame of these recordings and were masked.
 For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
 
-// TODO: accelerating voltage, dwell time, specimen, and GPU of the navigation map
-The navigation map was acquired on a Tecnai F20 microscope (Thermo Fisher Scientific) with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
+// TODO: GPU of the navigation map
+The navigation map was acquired on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 15 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
 
 = Results
 
@@ -449,24 +449,24 @@ Navigation maps can span thousands of square micrometers, yet need a pixel size 
 With an annular detector, the pixel size is the scan step, so the time and dose of a map grow with the square of the sampling.
 Upsampled parallax imaging decouples the two, with an output pixel several times finer than the step.
 
-We implemented such a workflow with Savvyscan @Seifer_2021 and SerialEM controlling the acquisition.
-Each tile of the montage is a scan of 256#super[2] positions at a step $s = 10$ nm, with a 4 mrad convergence semiangle and an angular sampling $lambda Delta k$ of about 0.14 mrad per detector pixel.
+We implemented such a workflow with SavvyScan @Seifer_2021 and SerialEM controlling the acquisition.
+Each tile of the montage is a scan of 256#super[2] positions at a step $s = 9.5$ nm, with a 4 mrad convergence semiangle and an angular sampling $lambda Delta k$ of 0.126 mrad per detector pixel.
 We set the upsampling to $U = 8$ and the defocus to
 $
   abs(C_(1,0)) = s / (U lambda Delta k),
 $ <eq:sync>
 so that the parallax shifts of neighboring detector pixels differ by one output pixel, and each frame's deposits fill the output grid around its scan position without gaps.
-This is the synchronization condition of the shadow montage @Seifer_2026, here met at $abs(C_(1,0)) = 9$ µm, where the probe spans about seven steps.
-The image is then averaged over 2 × 2 output pixels to raise its signal-to-noise ratio, for an effective ×4 upsampling and a 2.5 nm pixel.
+This is the synchronization condition of the shadow montage @Seifer_2026, here met at $abs(C_(1,0)) = 9.5$ µm, where the probe spans about eight steps.
+The image is then averaged over 2 × 2 output pixels to raise its signal-to-noise ratio, for an effective ×4 upsampling and a 2.4 nm pixel.
 At the start of a session, the operator centers the bright-field disk using the running average of the frames.
 
 A script then reads the microscope and scan settings from SerialEM, calibrates the rotation between the scan and the detector from a scan with a defocused probe, and writes both into the `live4d` configuration.
 For each map, the operator defines its center and size in the SerialEM Navigator, and a second script starts `live4d` for the number of tiles in the montage.
 `live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it adjusts the $C_(1,0)$ of the reconstruction to changes in the specimen height across the map, while the upsampling stays fixed.
-The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script delivers an mrc stack to SerialEM, which assembles the parallax tiles into a map and adds it to the Navigator next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
-Adding each tile to the Navigator map as it is completed would let the operator start navigating while the montage is still running.
-For the cross-grating replica shown, each tile gives 1,024#super[2] output pixels, and the montage a map of about 4,000#super[2] pixels at 2.5 nm.
-At the same dwell time, an HAADF map at this pixel size would need 16 times as many positions, and hence 16 times the acquisition time and dose.
+The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script writes the parallax tiles to an MRC stack with their positions in the montage and adds it to the Navigator, where SerialEM assembles it into a map next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
+Adding each tile to the Navigator map as it is completed would let the operator navigate while the montage is still running.
+For the cross-grating replica shown, each tile gives 1,024#super[2] output pixels, and the 5 × 5 tiles a map of about 4,300#super[2] pixels at 2.4 nm, covering 10 µm.
+At the same dwell time, an HAADF map at this pixel size would take 16 times the positions, time, and dose.
 
 
 #figure(
@@ -505,8 +505,7 @@ At our defocus of about nine depths of field, however, too few fringes survive t
 Direct ptychography keeps up with the detector when its deposit rate times its share of the time exceeds the frame rate.
 In the unbinned 512#super[2] runs it fell short by 4--20%, and binning, lower upsampling, or a larger share would close this gap.
 Automatic tuning likewise runs in its own share of the time, and at present it displays the measured geometry or updates the reconstruction to match the microscope.
-An obvious next step is to drive the lenses from the fitted values, so that the pipeline tunes the microscope itself, as automated aberration correction by Bayesian optimization does @Pattison_2025, but with the defocus and astigmatism measured from the frames rather than optimized over.
-Control software such as SerialEM, which already runs the navigation workflow, could provide this.
+An obvious next step is to drive the lenses from the fitted values, for example through SerialEM, so that the pipeline tunes the microscope itself, as automated aberration correction by Bayesian optimization does @Pattison_2025, but with the defocus and astigmatism measured from the frames rather than optimized over.
 
 Event-based detectors, which report individual electron arrivals rather than frames @Jannis_2022, could be streamed in the same way, since both reconstructions are linear in the measured intensities and so apply per electron as well as per frame @Pelz_2022.
 Processing per event costs in proportion to a frame's counts, and per frame in proportion to the number of bright-field pixels.
@@ -518,8 +517,8 @@ In our recordings, a binned frame holds at least 13,000 counts over about 2,800 
   scope: "parent",
   caption: [
     *A navigation map acquired with `live4d` through SerialEM.*
-    The SerialEM Navigator after a montage of a cross-grating replica, with tiles of 256#super[2] positions at a 10 nm step, a 4 mrad semiangle, and $abs(C_(1,0)) = 9$ µm set by @eq:sync, and `live4d` in the follow mode.
-    The parallax map at ×4 and 2.5 nm per pixel (map 2-B, shown) was added automatically next to the HAADF map of the same scans at 10 nm per pixel (map 2-A).
+    The SerialEM Navigator after a montage of a cross-grating replica, with 5 × 5 tiles of 256#super[2] positions at a 9.5 nm step, a 4 mrad semiangle, and $abs(C_(1,0)) = 9.5$ µm set by @eq:sync, and `live4d` in the follow mode.
+    The parallax map at ×4 and 2.4 nm per pixel (map 2-B, shown) was added automatically next to the HAADF map of the same scans at 9.5 nm per pixel (map 2-A).
   ],
 ) <fig:navigation>
 
