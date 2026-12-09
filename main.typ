@@ -304,15 +304,6 @@ For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside
 The navigation map was acquired on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 21 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
 The specimen, mouse embryonic fibroblasts treated with oligomycin, was vitrified on a holey support film and imaged at cryogenic temperature.
 
-= Results
-
-== Throughput
-
-Every live run kept up with the scan, at frame rates of 18--83 kHz set by the dwell time and the detector mode (@tab:recordings).
-The viewer checks for missing scan positions at the end of a scan, and in the 11 runs whose statistics include this check, none was missing (Supplementary Table S1).
-In all but one run, the median host time per batch of 512 frames was 0.7--1.2 ms, well below the 6--28 ms the detector takes to acquire it, and the pipeline held 4--16 GB of GPU memory.
-Before the sessions, we checked on the same GPU that `live4d` keeps up with the detector's maximum frame rate of 120 kHz.
-
 #figure(
   image("figures/gd2o3.pdf", width: 100%),
   placement: top,
@@ -327,6 +318,15 @@ Before the sessions, we checked on the same GPU that `live4d` keeps up with the 
     (h) Power spectrum of (f), with the scan's Nyquist frequency marked.
   ],
 ) <fig:gd2o3>
+
+= Results
+
+== Throughput
+
+Every live run kept up with the scan, at frame rates of 18--83 kHz set by the dwell time and the detector mode (@tab:recordings).
+The viewer checks for missing scan positions at the end of a scan, and in the 11 runs whose statistics include this check, none was missing (Supplementary Table S1).
+In all but one run, the median host time per batch of 512 frames was 0.7--1.2 ms, well below the 6--28 ms the detector takes to acquire it, and the pipeline held 4--16 GB of GPU memory.
+Before the sessions, we checked on the same GPU that `live4d` keeps up with the detector's maximum frame rate of 120 kHz.
 
 In the unbinned 512#super[2] runs, direct ptychography processed 15--18 thousand frames per second while the detector delivered 18.7 thousand, so it fell behind.
 No frames were lost: parallax kept up throughout, and direct ptychography later processed the frames it had fallen behind on, which remained in the store.
