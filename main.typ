@@ -115,7 +115,8 @@
 
 Four-dimensional scanning transmission electron microscopy (4D-STEM), in which a full diffraction pattern is recorded at every probe position @Ophus_2019 @Ophus_2023, has given rise to a family of phase retrieval techniques that recover the phase of the specimen transmission function @Jiang_2018 @Chen_2021 @Varnavides_2023.
 Compared with annular dark-field imaging, these techniques use the electron dose more efficiently @Pennycook_2015 @Pennycook_2019 @Dwyer_2024 @Vega_2025 and transfer the specimen phase linearly @Varnavides_2026_abcs.
-Direct methods, such as parallax imaging @Spoth_2017 @Varnavides_2024_tcbf @Yu_2025, single-sideband (SSB) ptychography @Rodenburg_1993 @Pennycook_2015 @Yang_2016, and optimum bright-field (OBF) imaging @Ooe_2021, all follow from the same linear forward model and recover the phase in a single pass over the data @Varnavides_2026_abcs.
+Direct methods all follow from the same linear forward model and recover the phase in a single pass over the data @Varnavides_2026_abcs.
+They include single-sideband (SSB) ptychography @Rodenburg_1993 @Pennycook_2015 @Yang_2016, optimum bright-field (OBF) imaging @Ooe_2021, tilt-corrected bright-field (tcBF) imaging @Spoth_2017 @Varnavides_2024_tcbf @Yu_2025 and its aberration-corrected successor @Ma_2026_aberrations, the shadow montage @Seifer_2026, and parallax imaging with segmented @Seifer_2021 @Kirchweger_2026 or pixelated detectors @Varnavides_2026_relaxing.
 Under the weak phase object approximation (WPOA), they carry much the same statistically reliable information as iterative ptychography @Varnavides_2026_ssnr @Bennemann_2026 @Ma_2026_information, at a small fraction of its computational cost.
 
 Microscope operators are already trained to tune the instrument live, adjusting focus and astigmatism while watching the bright-field (BF) or high-angle annular dark-field (HAADF) image as the beam scans.
@@ -147,13 +148,13 @@ Live and streaming phase imaging has a long history, from integrated differentia
 OBF has also been developed from segmented to pixelated detectors with live imaging in view @Ooe_2021 @Ooe_2023 @Ooe_2024 @Ooe_2026.
 Most recently, an event-based WDD has decoupled the reconstruction grid from the scan @LalandecRobert_2026 and has been run live on a Timepix4 detector @Annys_2026.
 Like most of these demonstrations, it used a focused probe and dense scan steps, and it notes that a strongly defocused probe makes its real-space kernels too large for GPU memory.
-Beyond the direct methods, iterative ptychography has been run live with X-rays, where stage movement makes acquisitions take much longer @Babu_2023 @Weber_2024, and 4D-STEM data have been streamed to a supercomputing facility, electron-counted on arrival, and analyzed afterward @Welborn_2024.
+Beyond the direct methods, iterative ptychography has been run live with X-rays, where stage movement makes acquisitions much more time-consuming @Babu_2023 @Weber_2024, and 4D-STEM data have been streamed to a supercomputing facility, electron-counted on arrival, and analyzed afterward @Welborn_2024.
 
 At the same time, a different acquisition regime is becoming increasingly popular for iterative ptychography, in which a defocused probe is scanned with a large step @Hue_2010 @Song_2019 @Chen_2020 @Chen_2021 @Pei_2023 @Kucukoglu_2024.
-The defocus sets the size of the probe and thus the overlap between neighboring positions @Bunk_2008 @Edo_2013, so that a large field of view can be covered with few positions and a low dose.
+The defocus sets the size of the probe at the specimen plane and thus the overlap between neighboring positions @Bunk_2008 @Edo_2013, so that a large field of view can be covered with few positions and a low dose.
 Such acquisitions are usually taken blind: the operator focuses on the HAADF image, blanks the beam, sets a nominal defocus, and records the scan (@fig:concept a).
-The true defocus and astigmatism are solved for during offline processing, and, as we show below, the defocus can miss the target by several depths of field.
-Parallax imaging and direct ptychography also work in this regime, since upsampling recovers frequencies beyond the scan's Nyquist frequency from the diversity of the bright-field pixels, as we and others have shown @Varnavides_2026_relaxing @Yu_2025 @Ma_2026_aberrations @Zeltmann_2025.
+The true defocus and astigmatism are solved for during offline processing, and, as we show below, the defocus can miss the target by several depths of field, here taken as $lambda\/alpha^2$.
+Parallax imaging and direct ptychography also work in this regime, since upsampling recovers frequencies beyond the scan's Nyquist frequency from the diversity of the bright-field pixels, as several groups have shown @Varnavides_2026_relaxing @Yu_2025 @Ma_2026_aberrations @Zeltmann_2025 @Seifer_2026.
 
 In this work, we stream parallax imaging and direct ptychography with `live4d`, keeping up with the DECTRIS ARINA detector at up to 120 kHz and reconstructing at the acquisition parameters of interest, including the defocused, large-step regime (@fig:concept b).
 With the reconstruction set to the target aberrations, the operator tunes the defocus and astigmatism on the microscope until the live image is sharp and its power spectrum isotropic, and then records the scan.
@@ -189,7 +190,7 @@ $
   Gamma(bold(q), bold(k)) = tilde(psi)^*(bold(k)) tilde(psi)(bold(k) - bold(q)) - tilde(psi)(bold(k)) tilde(psi)^*(bold(k) + bold(q))
 $ <eq:gamma>
 is the aperture overlap function.
-We consider only the defocus $C_(1,0)$, with $C_(1,0) < 0$ denoting under-focus, and the twofold astigmatism $C_(1,2)$, the two aberrations whose parallax shifts are linear in $bold(k)$ @Varnavides_2026_relaxing, together with the rotation between the scan and the detector.
+We consider only the defocus $C_(1,0)$, with $C_(1,0) < 0$ denoting under-focus, and the twofold astigmatism $C_(1,2)$, the two aberrations whose parallax shifts are linear in $bold(k)$ @Varnavides_2026_relaxing, together with the rotation between the scan and detector axes.
 
 == Streaming parallax
 
@@ -207,7 +208,7 @@ Each frame therefore contributes its bright-field intensities as point deposits 
 
 We accumulate the deposits on an output grid finer than the scan by a factor $U$, not necessarily an integer, rounding the scan positions and parallax shifts to the nearest output pixel.
 Because the shifts differ between pixels, one frame's deposits land on different output sub-pixels, and this diversity recovers frequencies beyond the scan's Nyquist frequency @Varnavides_2026_relaxing.
-Written frame by frame, the construction relates to the shadow montage algorithm @Seifer_2021 @Seifer_2026.
+Written frame by frame, the construction relates to the shadow montage algorithm @Seifer_2026.
 
 Since the phase flip in @eq:deposit and any further Fourier filters act on the accumulated image, by linearity they are applied only when the image is read out.
 To follow the microscope while it scans continuously, `live4d` stores the bright-field values of the newest frame at each scan position.
@@ -220,7 +221,7 @@ The same stored frames allow exact retuning: when $C_(1,0)$, $C_(1,2)$, or the r
   scope: "parent",
   caption: [
     *Streaming parallax and direct ptychography.*
-    (a) Detector frames reach GPU memory, compressed over ZeroMQ or uncompressed by remote direct memory access (RDMA), where they are decoded and batched. 
+    (a) Detector frames reach GPU memory, either compressed over ZeroMQ or uncompressed by remote direct memory access (RDMA), where they are decoded and batched. 
     Each batch can update the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator. 
     The browser viewer shows the images, their power spectra, and the pipeline's streaming statistics. 
     (b) Parallax, for one frame of Gd#sub[2]O#sub[3] recording 4: the frame on the detector, the parallax shift of each bright-field pixel, and the frame's deposit on the ×4 output grid around its scan position.
@@ -236,8 +237,9 @@ $
   tilde(phi)_text("ptycho")(bold(q)) = (sum_bold(k) Gamma^*(bold(q), bold(k)) G(bold(q), bold(k))) / sqrt(sum_bold(k) abs(Gamma(bold(q), bold(k)))^2),
 $ <eq:ptycho>
 where $G$ is computed from the frames normalized by the mean pattern $m(bold(k))$, $V(bold(R), bold(k)) = I(bold(R), bold(k)) \/ m(bold(k)) - 1$.
-The usual route transforms each virtual BF image over the scan and contracts over $bold(k)$ afterwards, which requires the whole scan.
-Exchanging the sums writes the numerator as a sum over frames,
+
+The usual route transforms each virtual BF image over the scan and contracts over $bold(k)$ afterwards, which requires the entire scan to be acquired before processing can begin.
+Exchanging the sums instead writes the numerator as a sum over frames,
 $
   sum_bold(k) Gamma^*(bold(q), bold(k)) G(bold(q), bold(k)) &= sum_bold(R) upright(e)^(-2 pi upright(i) bold(q) dot bold(R)) c_bold(R)(bold(q)), \
   c_bold(R)(bold(q)) &= sum_bold(k) Gamma^*(bold(q), bold(k)) V(bold(R), bold(k)).
@@ -247,8 +249,8 @@ Each frame's contribution is placed on a detector-aligned canvas as a patch $2\/
 It is centered at the frame's scan position and shifted by its sub-pixel offset in Fourier space.
 Fourier-transforming the canvas at readout gives the numerator.
 
-The denominator of @eq:ptycho, the Gram, does not depend on the data, and is built once per geometry and applied per spatial frequency at readout.
-The cost per frame therefore does not grow with the scan, allowing direct ptychography to stream.
+Direct ptychography is therefore amenable to streaming, since the numerator accumulates frame by frame and the denominator of @eq:ptycho, the Gram, does not depend on the data.
+The Gram is built once per geometry and applied per spatial frequency at readout, so the cost per frame does not grow with the scan.
 The streaming implementation is a port of the correlation route of `quantem` @quantem, with which it agrees to numerical precision on identical inputs.
 
 We use the OBF weighting rather than that of SSB, whose normalization by $abs(Gamma(bold(q), bold(k)))$ per detector pixel is not a product of probe values and does not reduce to a cross-correlation, or the matched filter's, which raises the transfer to unity by amplifying the noise where the overlap is weak.
@@ -256,7 +258,7 @@ All three have a similar spectral signal-to-noise ratio, and the OBF weighting l
 
 Real-space formulations instead convolve the data with kernels that span the probe, so their cost grows with the probe diameter $2 abs(C_(1,0)) alpha$ in units of the output pixel, and hence with both the defocus and the upsampling @LalandecRobert_2026.
 Here, the patch size is set by the detector sampling alone.
-In both streaming algorithms, the cost per frame depends on the number of bright-field pixels, not on the counts they hold, so streaming places no limit on the dose, and sparse and dense scans scale alike.
+In both streaming algorithms, as in the shadow montage @Seifer_2026, the cost per frame depends on the number of bright-field pixels, not on the counts they hold, so streaming places no limit on the dose, and sparse and dense scans scale alike.
 
 #figure(
   include "tables/recordings.typ",
@@ -283,7 +285,8 @@ A running average of the detector frames, shown in its own viewer, helps to cent
 == Automatic tuning
 
 From the stored frames, `live4d` can also calibrate the aberrations and geometry, with the same method as the offline calibration.
-At a set interval, it forms virtual BF images from groups of bright-field pixels, measures their shifts by cross-correlation, and fits the 2 × 2 matrix that maps the tilt of each group to its shift, whose polar decomposition gives $C_(1,0)$, $C_(1,2)$, and the rotation, with bootstrap errors @Varnavides_2023 @quantem.
+At a set interval, it forms virtual BF images from groups of bright-field pixels and measures their shifts by cross-correlation, as in tcBF imaging @Spoth_2017 @Yu_2025 and in parallax imaging with segmented detectors @Seifer_2021.
+It then fits the 2 × 2 matrix that maps the tilt of each group to its shift, whose polar decomposition gives $C_(1,0)$, $C_(1,2)$, and the rotation, with bootstrap errors @Varnavides_2023 @quantem.
 In the "measure" mode, the viewer shows the median of the last three valid fits beside the operator's settings.
 In the "follow" mode, a fit that departs from the current geometry by more than a threshold, for $C_(1,0)$ the larger of a quarter of a depth of field and two standard errors, is applied between batches like an operator's change.
 Fits that lack contrast, as happens too near focus, or that fail the checks of the calibration are reported but not applied, and, like direct ptychography, the fit runs in its own share of the time between batches.
@@ -298,8 +301,8 @@ We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a f
 Three hot pixels saturate in every frame of these recordings and were masked.
 For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
 
-// TODO: GPU; specimen preparation, grid, cryo holder and temperature, thickness; dose; confirm 21 µs
 The navigation map was acquired on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 21 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
+The specimen, mouse embryonic fibroblasts treated with oligomycin, was vitrified on a holey support film and imaged at cryogenic temperature.
 
 = Results
 
@@ -365,7 +368,8 @@ The microscope's nominal defocus readout is relative to a zero that the operator
 The calibrated $C_(1,0)$ itself refers to an effective plane near the middle of the specimen, since the WPOA projects the specimen into a single slice, and the sharpest HAADF image need not lie at that plane.
 Against the calibrated $C_(1,0)$, the readout gives 7.26 ± 0.36 Å per nm for Gd#sub[2]O#sub[3] and 7.79 ± 0.60 Å per nm for SrTiO#sub[3], instead of 10.
 Taken at face value, the readout misses the calibrated $C_(1,0)$ of the recordings by up to 102 Å, or 3.7 depths of field for recording 10, and at the operator's zero, in recording 3, the calibrated defocus is −121 Å.
-The error of a nominal setting therefore depends on where the zero was set and on how far the lens is driven from it, and tuning at the acquisition parameters removes both.
+The error of a nominal setting therefore depends on where the zero was set and on how far the lens is driven from it.
+Tuning at the acquisition parameters removes both.
 
 == Automatic tuning
 
@@ -451,25 +455,28 @@ Upsampled parallax imaging decouples the two, with an output pixel several times
 
 We implemented such a workflow with SavvyScan @Seifer_2021 and SerialEM controlling the acquisition.
 Each tile of the montage is a scan of 256#super[2] positions at a step $s = 9.5$ nm, with a 4 mrad convergence semiangle and an angular sampling $lambda Delta k$ of 0.126 mrad per detector pixel.
-We set the upsampling to $U = 8$ and the defocus to
+We set the upsampling to $U = 8$ and started the reconstruction at the defocus
 $
   abs(C_(1,0)) = s / (U lambda Delta k),
 $ <eq:sync>
-so that the parallax shifts of neighboring detector pixels differ by one output pixel, and each frame's deposits fill the output grid around its scan position without gaps.
-This is the synchronization condition of the shadow montage @Seifer_2026, here met at $abs(C_(1,0)) = 9.5$ µm, where the probe spans about eight steps.
+at which the parallax shifts of neighboring detector pixels differ by one output pixel, so that each frame's deposits fill the output grid around its scan position without gaps.
+This is the synchronization condition of the shadow montage @Seifer_2026, here $abs(C_(1,0)) = 9.5$ µm, where the probe spans about eight steps.
+At a smaller defocus, the deposits lie closer together and still fill the grid.
 The image is then averaged over 2 × 2 output pixels to raise its signal-to-noise ratio, for an effective ×4 upsampling and a 2.4 nm pixel.
 At the start of a session, the operator centers the bright-field disk using the running average of the frames.
 
 A script then reads the microscope and scan settings from SerialEM, calibrates the rotation between the scan and the detector from a scan with a defocused probe, and writes both into the `live4d` configuration.
 For each map, the operator defines its center and size in the SerialEM Navigator, and a second script starts `live4d` for the number of tiles in the montage.
-`live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it adjusts the $C_(1,0)$ of the reconstruction to changes in the specimen height across the map, while the upsampling stays fixed.
+`live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it sets the $C_(1,0)$ of the reconstruction to the defocus fitted on each tile, while the upsampling stays fixed.
 The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script writes the parallax tiles to an MRC stack with their positions in the montage and adds it to the Navigator, where SerialEM assembles it into a map next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
-Adding each tile to the Navigator map as it is completed would let the operator navigate while the montage is still running.
-@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16 µm.
+
+@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16 µm in 8 min.
 As the bright-field disk moves across the detector during each scan, the background of the parallax tiles ramps by about 5% along each scan axis, which shows as a checkerboard in the assembled map (@fig:navigation b).
 Dividing the tiles by their average background before blending them removes it (@fig:navigation c).
 The organelles and their membranes, which the HAADF map shows only coarsely, are resolved in the parallax map (@fig:navigation d--g).
-At the same dwell time, an HAADF map at this pixel size would take 16 times the positions, time, and dose.
+The cell appears partially dehydrated, which enhances this contrast beyond what fully hydrated cells usually show in projection.
+An HAADF map at this pixel size would need 16 times as many positions, and shortening the dwell time to compensate is limited at low magnification by the inertia of the scan coils.
+Adding each tile to the Navigator map as it is completed would let the operator navigate during the montage, and more detector pixels across the disk would allow higher upsampling.
 
 
 #figure(
@@ -495,7 +502,7 @@ Higher-order aberrations, partial coherence, and multiple scattering are left to
 Including them would complicate the per-frame updates and the fit for little gain in tuning, where defocus and astigmatism are what the operator adjusts.
 
 The deposits wrap around the output grid, so a margin of about one parallax shift at the image edges is unreliable.
-Residual descan moves the bright-field disk across a large scan, which is why the apoferritin mask was kept inside the disk edge and the navigation tiles needed a flat field.
+Residual descan moves the bright-field disk across the detector in scans over large areas at low magnification, which is why the apoferritin mask was kept inside the disk edge and the navigation tiles needed a flat field.
 While `live4d` does not yet correct descan, shifting each frame by the disk displacement calibrated at its position would be straightforward to add.
 The three hot pixels lie outside the bright-field disk and so do not enter parallax or direct ptychography, but they must be masked for virtual ADF images, dose estimates, and iterative reconstructions.
 With other detectors or camera lengths, dead or hot pixels can fall inside the disk, and would then need to be excluded from the bright-field mask as well.
@@ -508,7 +515,7 @@ At our defocus of about nine depths of field, however, too few fringes survive t
 Direct ptychography keeps up with the detector when its deposit rate times its share of the time exceeds the frame rate.
 In the unbinned 512#super[2] runs it fell short by 4--20%, and binning, lower upsampling, or a larger share would close this gap.
 Automatic tuning likewise runs in its own share of the time, and at present it displays the measured geometry or updates the reconstruction to match the microscope.
-An obvious next step is to drive the lenses from the fitted values, for example through SerialEM, so that the pipeline tunes the microscope itself, as automated aberration correction by Bayesian optimization does @Pattison_2025, but with the defocus and astigmatism measured from the frames rather than optimized over.
+An obvious next step is to drive the lenses from the fitted values, for example through SerialEM or the microscope's scripting interface, so that the pipeline tunes the microscope itself, as automated aberration correction by Bayesian optimization does @Pattison_2025, but with the defocus and astigmatism measured from the frames rather than optimized over.
 
 Event-based detectors, which report individual electron arrivals rather than frames @Jannis_2022, could be streamed in the same way, since both reconstructions are linear in the measured intensities and so apply per electron as well as per frame @Pelz_2022.
 Processing per event costs in proportion to a frame's counts, and per frame in proportion to the number of bright-field pixels.
@@ -520,7 +527,7 @@ In our recordings, a binned frame holds at least 13,000 counts over about 2,800 
   scope: "parent",
   caption: [
     *A navigation map of a vitrified cell, reconstructed live with `live4d` under SerialEM.*
-    An 8 × 8 montage of a mouse embryonic fibroblast treated with oligomycin, with tiles of 256#super[2] positions at a 9.5 nm step, a 4 mrad semiangle, and $abs(C_(1,0)) = 9.5$ µm set by @eq:sync, and `live4d` in the follow mode.
+    An 8 × 8 montage of a mouse embryonic fibroblast treated with oligomycin, with tiles of 256#super[2] positions at a 9.5 nm step and a 4 mrad semiangle, reconstructed by `live4d` in the follow mode from $abs(C_(1,0)) = 9.5$ µm (@eq:sync).
     (a) HAADF map, recorded during the same scans and registered to the parallax map.
     (b) Parallax map at ×4 and 2.4 nm per pixel, with the tiles placed as recorded, as in the SerialEM Navigator.
     (c) The same tiles divided by their average background and blended in the overlaps.

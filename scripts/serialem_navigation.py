@@ -32,8 +32,8 @@ SRC = c.DATA / "navigation" / "2026-12-08_mef"
 STEM = "AD211_2_square5"
 UPS = 4
 N_FLAT = 20                     # tiles averaged for the flat field (least structured)
-ZOOM = (2500, 5000, 840)        # row, col, size of the first zoom, in ×4 pixels (displayed map)
-ZOOM2 = (400, 400, 420)         # row, col, size of the second zoom, within the first
+ZOOM = (1660, 5840, 840)        # row, col, size of the first zoom, in ×4 pixels (displayed map)
+ZOOM2 = (150, 220, 420)         # row, col, size of the second zoom, within the first
 
 
 def load(name: str) -> tuple[np.ndarray, np.ndarray, float]:
