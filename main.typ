@@ -466,7 +466,7 @@ Navigation maps can span thousands of square micrometers, yet need a pixel size 
 With an annular detector, the pixel size is the scan step, so the time and dose of a map grow with the square of the sampling.
 Upsampled parallax imaging decouples the two, with an output pixel several times finer than the step.
 
-We implemented such a workflow with SavvyScan @Seifer_2021 and SerialEM controlling the acquisition.
+We implemented such a workflow with SavvyScan @Seifer_2021 @Seifer_2023 and SerialEM controlling the acquisition.
 Each tile of the montage is a scan of 256#super[2] positions at a step $s = 9.5$ nm, with a 4 mrad convergence semiangle and an angular sampling $lambda Delta k$ of 0.126 mrad per detector pixel.
 We set the upsampling to $U = 8$ and started the reconstruction at the defocus
 $
@@ -483,7 +483,7 @@ For each map, the operator defines its center and size in the SerialEM Navigator
 `live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it sets the $C_(1,0)$ of the reconstruction to the defocus fitted on each tile, while the upsampling stays fixed.
 The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script writes the parallax tiles to an MRC stack with their positions in the montage and adds it to the Navigator, where SerialEM assembles it into a map next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
 
-@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16 µm in 8 min.
+@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16 µm#super[2] in 8 min, at beam dose of 1500 electrons per ARINA detector frame.
 As the bright-field disk moves across the detector during each scan, the background of the parallax tiles ramps by about 5% along each scan axis, which shows as a checkerboard in the assembled map (@fig:navigation b).
 Dividing the tiles by their average background before blending them removes it (@fig:navigation c).
 The organelles and their membranes, which the HAADF map shows only coarsely, are resolved in the parallax map (@fig:navigation d--g).
