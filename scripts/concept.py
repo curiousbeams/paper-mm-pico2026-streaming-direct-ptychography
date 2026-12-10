@@ -61,8 +61,8 @@ def regime_map() -> None:
                 color="0.5", fontsize=5.5, ha="right", va="top")
     # earlier live phase imaging: focused probes and dense steps, mostly without reported steps,
     # so shown as a region; the event-based WDD acquisitions, whose steps are reported, as squares
-    ax.fill_between([xlim[0], 1.5], ylim[0], 2.1, color="0.9", lw=0, zorder=0)
-    ax.text(0.12, 2.0, "earlier live demonstrations\n(focused probe)", color="0.35", fontsize=5.5,
+    ax.fill_between([xlim[0], 1.5], ylim[0], 2.8, color="0.9", lw=0, zorder=0)
+    ax.text(0.12, 2.65, "earlier live\ndemonstrations\n(focused probe)", color="0.35", fontsize=5.5,
             va="top", linespacing=1.0)
     for label, energy, semiangle, step, c10, group in ACQUISITIONS:
         x, y, _ = regime_coordinates(energy, semiangle, step, c10)

@@ -5,7 +5,8 @@ figures/panels/streaming_frame.svg; the figure is figures/src/streaming.svg, exp
 figures/streaming.pdf.
 
 (b) parallax: the frame on the detector, the parallax shift of each bright-field pixel, and the
-    frame's deposit on the ×4 output grid around its scan position (scan grid in gray).
+    frame's deposit on the ×4 output grid, a disk of radius |C10|α around its scan position
+    (scan positions as gray dots).
 (c) OBF: the frame's bright-field pixels normalized, V = I/m − 1; its contribution to the OBF
     image (the patch it deposits on the detector-aligned canvas, two probe fields of view wide,
     read out through the Gram); and the Gram, the data-independent normalization applied once
@@ -17,6 +18,9 @@ import numpy as np
 from matplotlib.patches import Circle
 
 import common as c
+
+DEPOSIT_FIELD = 20          # field of the deposit panel, in scan steps
+DEPOSIT_AT = (7, 7)         # the frame's scan position in that field (row, col), in scan steps
 
 
 def detector_image(offsets: np.ndarray, values: np.ndarray, shape, center) -> np.ndarray:
@@ -61,20 +65,33 @@ def main() -> None:
     ax.set_title("parallax shifts")
     c.add_scalebar(ax, mrad, 20, unit="Å", label="20 mrad")
 
-    # (b3) the frame's deposit on the ×4 grid
+    # (b3) the frame's deposit on the ×4 grid, a disk of radius |C10|α around its scan position,
+    # shown off-center in a field of DEPOSIT_FIELD scan steps with the scan positions as dots
     ax = axes[2]
-    reach = int(np.abs(shifts).max())
-    stamp = np.zeros((2 * reach + 1, 2 * reach + 1))
-    np.add.at(stamp, (shifts[:, 0] + reach, shifts[:, 1] + reach), d["bf_values"])
-    ax.imshow(np.where(stamp > 0, stamp, np.nan), cmap="gray",
-              vmin=np.percentile(stamp[stamp > 0], 1), vmax=np.percentile(stamp[stamp > 0], 99))
+    size = DEPOSIT_FIELD * up
+    origin = np.array(DEPOSIT_AT) * up                    # the frame's scan position
+    canvas = np.zeros((size, size))
+    np.add.at(canvas, (shifts[:, 0] + origin[0], shifts[:, 1] + origin[1]), d["bf_values"])
+    hit = canvas[canvas > 0]
+    ax.imshow(np.where(canvas > 0, canvas, np.nan), cmap="gray",
+              vmin=np.percentile(hit, 1), vmax=np.percentile(hit, 99))
     ax.set_facecolor("black")
-    for k in range(-(reach // up), reach // up + 1):
-        ax.axhline(reach + k * up, color="0.45", lw=0.3)
-        ax.axvline(reach + k * up, color="0.45", lw=0.3)
-    ax.plot(reach, reach, "+", color="#d1592a", ms=5, mew=0.8)
+    grid = np.arange(0, size, up)
+    gy, gx = np.meshgrid(grid, grid, indexing="ij")
+    clear = ~((gy > 0.78 * size) & (gx < 0.36 * size))    # no dots under the scale bar
+    gy, gx = gy[clear], gx[clear]
+    ax.plot(gx, gy, ".", color="0.6", ms=1.3, mew=0)
+    ax.plot(origin[1], origin[0], "+", color="#d1592a", ms=5, mew=0.8)
+    radius_px = np.hypot(*shifts.T).max()                 # |C10| α in ×4 pixels
+    angle = np.radians(40)
+    tip = origin + radius_px * np.array([-np.sin(angle), np.cos(angle)])
+    ax.plot([origin[1], tip[1]], [origin[0], tip[0]], color="#d1592a", lw=0.7)
+    ax.text(tip[1] + 1.5, tip[0] - 1.5, "|C$_{1,0}$|α", color="#d1592a", fontsize=6,
+            ha="left", va="bottom", bbox=dict(fc="black", ec="none", pad=0.4))
+    ax.set_xlim(-0.5, size - 0.5)
+    ax.set_ylim(size - 0.5, -0.5)
     ax.set_title("deposit, ×4 grid")
-    c.add_scalebar(ax, fine, 5, unit="Å")
+    c.add_scalebar(ax, fine, 10, unit="Å")
 
     # (c1) normalized bright-field values
     ax = axes[3]
@@ -85,13 +102,20 @@ def main() -> None:
     ax.set_title("V = I/m − 1")
     c.add_scalebar(ax, mrad, 20, unit="Å", label="20 mrad")
 
-    # (c2) the frame's contribution to the OBF image
+    # (c2) the frame's contribution to the OBF image, in the same field and at the same scan
+    # position as (b3), cropped to the field
     ax = axes[4]
     contribution = d["contribution"]
     lim = np.percentile(np.abs(contribution), 99.5)
-    ax.imshow(contribution, cmap="RdBu_r", vmin=-lim, vmax=lim)
     n = contribution.shape[0] // 2
-    ax.plot(n, n, "+", color="black", ms=5, mew=0.8)
+    field = np.zeros((size, size))
+    lo = origin - n
+    src = tuple(slice(max(-l, 0), min(size - l, contribution.shape[0])) for l in lo)
+    dst = tuple(slice(max(l, 0), min(l + contribution.shape[0], size)) for l in lo)
+    field[dst] = contribution[src]
+    ax.imshow(field, cmap="RdBu_r", vmin=-lim, vmax=lim)
+    ax.plot(gx, gy, ".", color="0.6", ms=1.3, mew=0)
+    ax.plot(origin[1], origin[0], "+", color="black", ms=5, mew=0.8)
     ax.set_title("contribution, ×4 grid")
     c.add_scalebar(ax, fine, 10, unit="Å", color="black")
 

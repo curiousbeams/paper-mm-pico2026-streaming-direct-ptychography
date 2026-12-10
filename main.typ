@@ -59,14 +59,15 @@
     ],
     short-title: "Streaming Parallax Imaging and Direct Ptychography",
     abstract: [
-      Parallax imaging and direct ptychography recover the specimen phase from four-dimensional scanning transmission electron microscopy (4D-STEM) data with high dose efficiency and in a single pass, often fast enough to keep up with the detector.
-      Yet live microscope tuning is routinely performed with annular detectors, and the few demonstrations of streaming phase imaging have used focused probes and dense steps, where annular detectors often suffice.
-      Defocused, large-step acquisitions, which are increasingly popular for iterative ptychography, are instead taken "blind," at a nominal defocus set with the beam blanked.
-      Here we demonstrate streaming in this regime, updating parallax imaging and direct ptychography frame by frame in GPU memory at up to 120 kHz, at the acquisition parameters of interest.
-      Parallax imaging deposits each frame's bright-field intensities at their parallax shifts, and direct ptychography adds each frame as a cross-correlation over the detector, so the cost per frame of both grows with neither the scan nor the probe.
-      On Gd#sub[2]O#sub[3] nanoparticles and a SrTiO#sub[3] lamella, tuning by hand with the live image reached the target defocus within about 1.5 depths of field, whereas the microscope's readout, taken at face value, was off by up to 3.7.
-      The pipeline also fits the defocus, astigmatism, and rotation as the frames arrive, and follows defocus changes to within a quarter of a depth of field.
-      With upsampling, the live images resolve lattice fringes beyond the scan's Nyquist frequency, and the geometry calibrated from a live session seeds iterative ptychography.
+      Parallax imaging and direct ptychography recover the specimen phase from four-dimensional scanning transmission electron microscopy (4D-STEM) data dose-efficiently and in a single pass.
+      Yet microscopes are tuned live with annular detectors, and streaming phase imaging has mostly used focused, densely scanned probes.
+      Defocused, large-step acquisitions for iterative ptychography are instead taken "blind," at a nominal defocus set with the beam blanked.
+      Here we stream both methods in this regime at up to 120 kHz, at the acquisition parameters.
+      Each frame is deposited at its parallax shifts or added as a detector cross-correlation, so the cost per frame grows with neither the scan nor the probe.
+      On Gd#sub[2]O#sub[3] nanoparticles and SrTiO#sub[3], manual tuning with the live image reached the target defocus within about 1.5 depths of field, whereas the microscope's readout was off by up to 3.7.
+      The pipeline also fits the defocus, astigmatism, and rotation as frames arrive, following defocus changes within a quarter of a depth of field.
+      With upsampling, the live images resolve lattice fringes beyond the scan's Nyquist frequency, and the calibrated geometry seeds iterative ptychography.
+      Driven by SerialEM, streaming parallax also produces upsampled navigation maps of a vitrified cell.
     ],
     keywords: (
       "phase retrieval",
@@ -159,7 +160,7 @@ The parallax image builds up as the scan proceeds (@fig:apoferritin a--d), and a
 
 Live and streaming phase imaging has a long history, from integrated differential phase contrast with segmented detectors @Yucelen_2018 to live SSB @Strauch_2021 @Pelz_2022, real-time integrated center of mass @Yu_2022, event-driven acquisition @Jannis_2022 @Annys_2025, live Wigner distribution deconvolution (WDD) @Bangun_2023, and the LiberTEM framework @Clausen_2023.
 OBF has also been developed from segmented to pixelated detectors with live imaging in view @Ooe_2021 @Ooe_2023 @Ooe_2024 @Ooe_2026.
-Most recently, an event-based WDD has decoupled the reconstruction grid from the scan @LalandecRobert_2026 and has been run live on a Timepix4 detector @Annys_2026.
+Most recently, an event-based WDD has decoupled the reconstruction grid from the scan @LalandecRobert_2026 and has been run live on a Timepix4 detector @Annys_2027.
 Like most of these demonstrations, it used a focused probe and dense scan steps, and it notes that a strongly defocused probe makes its real-space kernels too large for GPU memory.
 Beyond the direct methods, iterative ptychography has been run live with X-rays, where stage movement makes acquisitions much more time-consuming @Babu_2023 @Weber_2024, and 4D-STEM data have been streamed to a supercomputing facility, electron-counted on arrival, and analyzed afterward @Welborn_2024.
 
@@ -167,7 +168,7 @@ At the same time, a different acquisition regime is becoming increasingly popula
 The defocus sets the size of the probe at the specimen plane and thus the overlap between neighboring positions @Bunk_2008 @Edo_2013, so that a large field of view can be covered with few positions and a low dose.
 Such acquisitions are usually taken blind: the operator focuses on the HAADF image, blanks the beam, sets a nominal defocus, and records the scan (@fig:concept a).
 The true defocus and astigmatism are solved for during offline processing, and, as we show below, the defocus can miss the target by several depths of field, here taken as $lambda\/alpha^2$.
-Parallax imaging and direct ptychography also work in this regime, since upsampling recovers frequencies beyond the scan's Nyquist frequency from the diversity of the bright-field pixels, as several groups have shown @Varnavides_2026_relaxing @Yu_2025 @Ma_2026_aberrations @Zeltmann_2025 @Seifer_2026.
+The direct methods also work in this regime, since upsampling recovers frequencies beyond the scan's Nyquist frequency from the diversity of the bright-field pixels, as several groups have shown @Varnavides_2026_relaxing @Yu_2025 @Ma_2026_aberrations @Zeltmann_2025 @Seifer_2026.
 
 In this work, we stream parallax imaging and direct ptychography with `live4d`, keeping up with the DECTRIS ARINA detector at up to 120 kHz and reconstructing at the acquisition parameters of interest, including the defocused, large-step regime (@fig:concept b).
 With the reconstruction set to the target aberrations, the operator tunes the defocus and astigmatism on the microscope until the live image is sharp and its power spectrum isotropic, and then records the scan.
@@ -181,12 +182,9 @@ We then reconstruct a tuned acquisition by iterative ptychography at the geometr
   scope: "parent",
   caption: [
     *Blind and live-tuned acquisitions for defocused, large-step ptychography.*
-    (a) The usual workflow: focus on the HAADF image, blank the beam, set a nominal defocus, and record the 4D-STEM data. 
-    (b) Streaming direct ptychography: the parallax and direct ptychography images are reconstructed frame by frame at the target aberrations, so the operator can tune $C_(1,0)$ and $C_(1,2)$ on the microscope until the live image is sharp and its power spectrum isotropic, and then record.
-    (c) Sampling regimes: the scan step relative to the Nyquist step of the full bright-field band, $lambda\/(4 alpha)$, against the probe diameter relative to the diffraction limit $lambda\/alpha$. 
-    Diagonal lines mark equal probe overlap. 
-    The shaded region marks the focused probe and dense scan steps of most earlier live demonstrations @Strauch_2021 @Pelz_2022 @Yu_2022 @Annys_2026, with squares at the event-based WDD acquisitions whose steps are reported @LalandecRobert_2026.
-    Circles are the datasets in this work.
+    (a) The usual workflow: focus on the HAADF image, blank the beam, set a nominal defocus, and record.
+    (b) Streaming: the images are reconstructed frame by frame at the target aberrations, and the operator tunes $C_(1,0)$ and $C_(1,2)$ on the microscope until the live image is sharp and its power spectrum isotropic.
+    (c) The scan step relative to the Nyquist step of the bright-field band, $lambda\/(4 alpha)$, against the probe diameter relative to the diffraction limit $lambda\/alpha$, with diagonals of equal overlap: most earlier live demonstrations (shaded) @Strauch_2021 @Pelz_2022 @Yu_2022 @Annys_2027, the event-based WDD acquisitions with reported steps (squares) @LalandecRobert_2026, and this work (circles).
   ],
 ) <fig:concept>
 
@@ -234,11 +232,9 @@ The same stored frames allow exact retuning: when $C_(1,0)$, $C_(1,2)$, or the r
   scope: "parent",
   caption: [
     *Streaming parallax and direct ptychography.*
-    (a) Detector frames reach GPU memory, either compressed over ZeroMQ or uncompressed by remote direct memory access (RDMA), where they are decoded and batched. 
-    Each batch can update the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator. 
-    The browser viewer shows the images, their power spectra, and the pipeline's streaming statistics. 
-    (b) Parallax, for one frame of Gd#sub[2]O#sub[3] recording 4: the frame on the detector, the parallax shift of each bright-field pixel, and the frame's deposit on the ×4 output grid around its scan position.
-    (c) Direct ptychography, for the same frame: its bright-field intensities normalized by the mean pattern $m$, $V = I\/m - 1$, its contribution to the image at ×4, and the Gram, the data-independent normalization applied once per spatial frequency.
+    (a) Frames reach GPU memory, compressed over ZeroMQ or uncompressed by RDMA, and each batch updates the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator.
+    (b) Parallax, for one frame of Gd#sub[2]O#sub[3] recording 4: the frame, the parallax shift of each bright-field pixel, and the frame's deposit on the ×4 grid, a disk of radius $abs(C_(1,0)) alpha$ around its scan position (+), with the scan positions as dots.
+    (c) Direct ptychography, for the same frame: its normalized bright-field intensities, its contribution to the ×4 image, and the Gram, the data-independent normalization applied per spatial frequency.
   ],
 ) <fig:streaming>
 
@@ -249,7 +245,7 @@ Here we use the OBF weighting, which normalizes the coherent sum over the bright
 $
   tilde(phi)_text("ptycho")(bold(q)) = (sum_bold(k) Gamma^*(bold(q), bold(k)) G(bold(q), bold(k))) / sqrt(sum_bold(k) abs(Gamma(bold(q), bold(k)))^2),
 $ <eq:ptycho>
-where $G$ is computed from the frames normalized by the mean pattern $m(bold(k))$, $V(bold(R), bold(k)) = I(bold(R), bold(k)) \/ m(bold(k)) - 1$.
+where $G$ is computed from the frames normalized by their mean pattern $m(bold(k))$, $V = I\/m - 1$.
 
 The usual route transforms each virtual BF image over the scan and contracts over $bold(k)$ afterwards, which requires the entire scan to be acquired before processing can begin.
 Exchanging the sums instead writes the numerator as a sum over frames,
@@ -273,6 +269,9 @@ Real-space formulations instead convolve the data with kernels that span the pro
 Here, the patch size is set by the detector sampling alone.
 In both streaming algorithms, as in the shadow montage @Seifer_2026, the cost per frame depends on the number of bright-field pixels, not on the counts they hold, so streaming places no limit on the dose, and sparse and dense scans scale alike.
 
+In principle, @eq:ptycho holds for any aberration surface $chi(bold(k))$, so direct ptychography could also correct higher-order aberrations.
+We nevertheless restrict both streaming reconstructions to $C_(1,0)$, $C_(1,2)$, and the rotation, so that they share the geometry of parallax imaging, whose shifts are linear in $bold(k)$ only for these, and so that this geometry can be fitted quickly from the parallax shifts as the frames arrive.
+
 #figure(
   include "tables/recordings.typ",
   placement: top,
@@ -286,7 +285,7 @@ In both streaming algorithms, as in the shadow montage @Seifer_2026, the cost pe
 
 == Streaming pipeline
 
-`live4d` succeeds LiberTEM-parallax @LiberTEM_parallax, which streams the parallax deposit on the CPU as Numba-compiled LiberTEM user-defined functions @Clausen_2023.
+`live4d` succeeds LiberTEM-parallax @LiberTEM_parallax, which streams the parallax deposit on the CPU as just-in-time-compiled LiberTEM user-defined functions @Clausen_2023.
 `live4d` receives the detector frames into GPU memory using NVIDIA Holoscan @Holoscan, either as compressed frames over ZeroMQ, which are decompressed on the GPU, or uncompressed by remote direct memory access (RDMA) (@fig:streaming a).
 The recordings reported here used the ZeroMQ route.
 The frames are processed in batches, and each batch can update the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator.
@@ -358,7 +357,8 @@ Over the full field of view, the direct ptychography reconstruction carries less
 @fig:live shows four snapshots from the live run leading up to recording 10, taken from Supplementary Video S2.
 The run started with the objective 66 nm under-focus by the microscope's readout and with the twofold astigmatism $C_(1,2)$ detuned, while `live4d` reconstructed at the target geometry, $C_(1,0) = -300$ Å.
 The operator corrected $C_(1,2)$ and then the defocus on the microscope, using the live image and its power spectrum.
-As the microscope approached the target, the streaks of the astigmatic power spectrum (@fig:live e, f) gave way to an isotropic one (@fig:live g, h), and the particles came into view across the field (@fig:live d).
+Before $C_(1,2)$ is corrected, the image is smeared along one direction, which gives the streak through the center of the power spectrum, and the ×4 upsampling cannot cancel the scan-grid aliases along it, which gives the off-center copies (@fig:live e, f).
+As the microscope approached the target, the power spectrum became isotropic (@fig:live g, h), and the particles came into view across the field (@fig:live d).
 
 #figure(
   image("figures/live_stills.pdf", width: 100%),
@@ -399,13 +399,9 @@ None of the 655,360 frames was dropped.
   scope: "parent",
   caption: [
     *Tuning the microscope to the target defocus with the live reconstruction.*
-    (a) Each recording with a live tuning run and a microscope snapshot from before it: the defocus when the live run started (open circles) and at the recording (filled), as offsets from the target $C_(1,0)$.
-    Gd#sub[2]O#sub[3] recordings 2 and 6 have no such snapshot and are not shown.
-    The asterisk and dotted arrow mark Gd#sub[2]O#sub[3] recording 5, which the operator recorded at a larger defocus on purpose, where the live image showed the most detail.
-    The start is the microscope's objective focus at that moment, converted with the session's readout model, and the end is the offline calibration of the recording. 
-    The band is ± one depth of field, $lambda\/alpha^2$. 
-    (b) The microscope's defocus readout, relative to the operator's zero at the sharpest HAADF image, against the calibrated $C_(1,0)$ of every recording, corrected for each session's drift. 
-    Dashed lines are each session's readout model and the dotted line is the readout taken at face value.
+    (a) The defocus at the start of each live run (open circles), from the objective focus and the session's readout model, and at the recording (filled), from its calibration, as offsets from the target, with ± one depth of field shaded.
+    Gd#sub[2]O#sub[3] recordings 2 and 6 lack a snapshot before the run, and recording 5 (asterisk) was taken at a larger defocus on purpose, where the live image showed the most detail.
+    (b) The defocus readout, relative to the operator's zero, against the drift-corrected calibrated $C_(1,0)$, with each session's readout model (dashed) and the readout at face value (dotted).
   ],
 ) <fig:tuning>
 
@@ -483,13 +479,13 @@ For each map, the operator defines its center and size in the SerialEM Navigator
 `live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it sets the $C_(1,0)$ of the reconstruction to the defocus fitted on each tile, while the upsampling stays fixed.
 The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script writes the parallax tiles to an MRC stack with their positions in the montage and adds it to the Navigator, where SerialEM assembles it into a map next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
 
-@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16 µm#super[2] in 8 min, at beam dose of 1500 electrons per ARINA detector frame.
+@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16 µm#super[2] in 8 min with 1,500 electrons per detector frame.
 As the bright-field disk moves across the detector during each scan, the background of the parallax tiles ramps by about 5% along each scan axis, which shows as a checkerboard in the assembled map (@fig:navigation b).
 Dividing the tiles by their average background before blending them removes it (@fig:navigation c).
 The organelles and their membranes, which the HAADF map shows only coarsely, are resolved in the parallax map (@fig:navigation d--g).
 The cell appears partially dehydrated, which enhances this contrast beyond what fully hydrated cells usually show in projection.
 An HAADF map at this pixel size would need 16 times as many positions, and shortening the dwell time to compensate is limited at low magnification by the inertia of the scan coils.
-Adding each tile to the Navigator map as it is completed would let the operator navigate during the montage, and more detector pixels across the disk would allow higher upsampling.
+Adding each tile to the Navigator map once completed would let the operator navigate during the montage, and more detector pixels across the disk would allow higher upsampling.
 
 
 #figure(
@@ -562,7 +558,7 @@ Run under SerialEM, the same pipeline also reconstructs navigation maps during t
 // TODO: Zenodo DOI; make the paper repository public
 The recordings, offline reconstructions, and navigation montages supporting the findings of this study are available on Zenodo.
 The apoferritin data are available on EMPIAR as EMPIAR-12236 @Kucukoglu_2024.
-The scripts that generate the figures are available on #link("https://github.com/curiousbeams/paper-mm-pico2026-streaming-direct-ptychography")[GitHub], and `live4d` is available at #link("https://github.com/electronmicroscopy/live4d")[github.com/electronmicroscopy/live4d].
+The scripts that generate the figures are available on #link("https://github.com/curiousbeams/paper-mm-pico2026-streaming-direct-ptychography")[GitHub], and `live4d` at #link("https://github.com/electronmicroscopy/live4d")[github.com/electronmicroscopy/live4d].
 
 = Author contributions
 
