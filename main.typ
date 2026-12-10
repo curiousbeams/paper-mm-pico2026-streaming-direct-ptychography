@@ -7,10 +7,12 @@
         name: "Berk Küçükoğlu",
         orcid: "0000-0002-5544-4392",
         affiliations: "DECTRIS AG, Baden-Daettwil, Switzerland",
+        equal-contributor: true,
       ),
       (
         name: "Shengbo You",
         orcid: "0009-0008-0739-9903",
+        equal-contributor: true,
         affiliations: "Institute of Micro- and Nanostructure Research (IMN) & Center for Nanoanalysis and Electron Microscopy (CENEM), Friedrich-Alexander-Universität Erlangen-Nürnberg, IZNF, Erlangen, Germany",
       ),
       (
@@ -19,13 +21,24 @@
         affiliations: "Department of Chemical and Biological Physics, Weizmann Institute of Science, Rehovot, Israel",
       ),
       (
+        name: "Denis Leshchev",
+        orcid: "0000-0002-8049-3671",
+        affiliations: "NVIDIA Corporation, Santa Clara, CA, USA",
+      ),
+      (
+        name: "Sangjoon Lee",
+        orcid: "0000-0002-2367-3932",
+        affiliations: "Department of Materials Science and Engineering, Stanford University, Stanford, CA, USA",
+      ),
+      (
+        name: "Colin Ophus",
+        orcid: "0000-0003-2348-8558",
+        affiliations: "Department of Materials Science and Engineering, Stanford University, Stanford, CA, USA",
+      ),
+      (
         name: "Michael Elbaum",
         orcid: "0000-0001-7915-5512",
         affiliations: "Department of Chemical and Biological Physics, Weizmann Institute of Science, Rehovot, Israel",
-      ),
-      (
-        name: "[ ... ]",
-        // affiliations: "Department of Materials Science and Engineering, Stanford University, Stanford, CA, USA",
       ),
       (
         name: "Philipp Pelz",
@@ -273,6 +286,7 @@ In both streaming algorithms, as in the shadow montage @Seifer_2026, the cost pe
 
 == Streaming pipeline
 
+`live4d` succeeds LiberTEM-parallax @LiberTEM_parallax, which streams the parallax deposit on the CPU as Numba-compiled LiberTEM user-defined functions @Clausen_2023.
 `live4d` receives the detector frames into GPU memory using NVIDIA Holoscan @Holoscan, either as compressed frames over ZeroMQ, which are decompressed on the GPU, or uncompressed by remote direct memory access (RDMA) (@fig:streaming a).
 The recordings reported here used the ZeroMQ route.
 The frames are processed in batches, and each batch can update the virtual BF and ADF images, the parallax deposit, and the direct ptychography numerator.
@@ -301,8 +315,7 @@ We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a f
 Three hot pixels saturate in every frame of these recordings and were masked.
 For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
 
-The navigation map was acquired on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 21 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
-The specimen, mouse embryonic fibroblasts treated with oligomycin, was vitrified on a holey support film and imaged at cryogenic temperature.
+The navigation map of mouse embryonic fibroblasts treated with oligomycin and vitrified on a holey support film was acquired at cryogenic temperature on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 21 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
 
 #figure(
   image("figures/gd2o3.pdf", width: 100%),
@@ -543,6 +556,44 @@ On Gd#sub[2]O#sub[3] nanoparticles and a SrTiO#sub[3] lamella, tuning by hand wi
 With upsampling, the live images resolve lattice fringes beyond the scan's Nyquist frequency, and the pipeline can also fit the defocus, astigmatism, and rotation itself as the frames arrive.
 The geometry calibrated from a live session then seeds iterative ptychography directly, so that a tuned acquisition can go straight to offline reconstruction.
 Run under SerialEM, the same pipeline also reconstructs navigation maps during the acquisition from a sixteenth of the positions of an HAADF map at the same pixel size.
+
+= Declaration of generative AI and AI-assisted technologies use
+
+During the preparation of this work, the authors used Claude Opus 5.5 to write and debug scripts for data analysis and reconstruction, to generate code for data visualization and figure plotting, and to edit the manuscript text.
+After using this tool, the authors reviewed and edited the content, checked the validity and reproducibility of the generated figures, and take full responsibility for the content of the published article.
+
+= Data statement
+
+// TODO: Zenodo DOI; make the paper repository public
+The recordings, offline reconstructions, and navigation montages supporting the findings of this study are available on Zenodo.
+The apoferritin data are available on EMPIAR as EMPIAR-12236 @Kucukoglu_2024.
+The scripts that generate the figures are available on #link("https://github.com/curiousbeams/paper-mm-pico2026-streaming-direct-ptychography")[GitHub], and `live4d` is available at #link("https://github.com/electronmicroscopy/live4d")[github.com/electronmicroscopy/live4d].
+
+= Author contributions
+
+G.V. conceived the streaming algorithms in discussion with C.O. and M.E.
+B.K. and D.L. implemented the streaming framework, from the DECTRIS detector to NVIDIA GPUs.
+B.K. and G.V. tested the system on a microscope with P.P. and S.Y. and obtained the first experimental reconstructions.
+B.K., D.L., S.L., and C.O. finalized the streaming framework and tested it on a range of imaging modalities.
+P.P. and S.Y. recorded the Gd#sub[2]O#sub[3] and SrTiO#sub[3] data and performed the iterative reconstruction.
+S.S. and M.E. recorded the cryo-STEM data and implemented the navigation application.
+G.V. and S.Y. analyzed the data.
+B.K., S.Y., P.P., and G.V. wrote the first draft of the manuscript, and all authors commented on it and read and approved the final manuscript.
+
+= Acknowledgments
+
+We thank Dieter Weber and Alexander Clausen (Ernst Ruska-Centre, Forschungszentrum Jülich) for discussions and for their help implementing an early streaming version in LiberTEM-parallax.
+Peter Ercius and Stephanie Ribet (National Center for Electron Microscopy, Lawrence Berkeley National Laboratory) discussed and helped implement an early pseudo-streaming version of parallax imaging in their #link("https://github.com/NERSC/interactEM")[interactEM] framework.
+Toma Susi and Clemens Mangler (University of Vienna) tested LiberTEM-parallax and `live4d` on their microscope.
+
+= Funding sources
+
+// TODO: funding for TU Delft, FAU, Weizmann, and Stanford
+
+= Competing interests
+
+B.K. is an employee of DECTRIS AG, which manufactures the ARINA detector, and D.L. of NVIDIA, whose Holoscan SDK and GPUs this work uses.
+The other authors declare no competing interests.
 
 #bibliography(
   "references.bib",

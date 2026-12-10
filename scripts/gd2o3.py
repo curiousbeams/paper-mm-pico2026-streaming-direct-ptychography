@@ -48,12 +48,13 @@ def main() -> None:
                              gridspec_kw=dict(wspace=0.04, hspace=0.12))
 
     # top row: overviews
-    # the low-passed overviews are binned 2×2 for display: their band ends well below the new Nyquist
+    # the low-passed overviews are binned 4×4 to the scan step for display: their band ends at the
+    # step's Nyquist frequency
     overview = [
         (virtual["adf"], step, "virtual ADF"),
-        (c.bin2(c.lowpass(live, px, OVERVIEW_LOWPASS)), 2 * px, "parallax ×4, live"),
-        (c.bin2(c.lowpass(prlx, px, OVERVIEW_LOWPASS)), 2 * px, "parallax ×4, calibrated"),
-        (c.bin2(c.lowpass(obf, px, OVERVIEW_LOWPASS)), 2 * px, "direct ptychography ×4"),
+        (c.bin2(c.bin2(c.lowpass(live, px, OVERVIEW_LOWPASS))), 4 * px, "parallax ×4, live"),
+        (c.bin2(c.bin2(c.lowpass(prlx, px, OVERVIEW_LOWPASS))), 4 * px, "parallax ×4, calibrated"),
+        (c.bin2(c.bin2(c.lowpass(obf, px, OVERVIEW_LOWPASS))), 4 * px, "direct ptychography ×4"),
     ]
     i0, j0, n = CROP
     for ax, (img, size, title), letter in zip(axes[0], overview, "abcd"):

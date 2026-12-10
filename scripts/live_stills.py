@@ -16,7 +16,7 @@ TIMES = [(0.5, "0:00, first pass"), (24, "0:24"), (48, "0:48"), (92, "1:32")]
 # panels in the 3840×1846 recording: (width, height, x, y)
 IMAGE_CROP = (1411, 1411, 474, 100)
 SPECTRUM_CROP = (1411, 1411, 1896, 100)
-PANEL_PX = 640                      # resampled panel width
+PANEL_PX = 480                      # resampled panel width (about 370 dpi in print)
 FOV_A = 1011.6                      # the image panel spans the 101.2 nm field of view
 SPECTRUM_HALF = 1.012               # 1/Å: the spectrum panel spans the ×4 grid's Nyquist band
 

@@ -136,12 +136,13 @@ def main() -> None:
     print(f"map {corrected.shape[0]}² pixels at {px / 10:.2f} nm, {field_um:.1f} µm; "
           f"zooms {s0 * px / 1e4:.2f} and {s1 * px / 1e4:.2f} µm")
 
-    overview = [(haadf, haadf_px, "HAADF"),
-                (c.bin2(c.bin2(raw)), UPS * px, "parallax ×4, as recorded"),
-                (c.bin2(c.bin2(corrected)), UPS * px, "parallax ×4, corrected")]
-    for ax, (img, size, title), letter in zip(top, overview, "abc"):
+    # the overviews are binned to twice the scan step, about 480 dpi in print
+    overview = [(c.bin2(haadf), 2 * haadf_px, "HAADF", "white"),
+                (c.bin2(c.bin2(c.bin2(raw))), 2 * UPS * px, "parallax ×4, as recorded", "black"),
+                (c.bin2(c.bin2(c.bin2(corrected))), 2 * UPS * px, "parallax ×4, corrected", "black")]
+    for ax, (img, size, title, bar_color), letter in zip(top, overview, "abc"):
         c.show_image(ax, img, size, limits=limits(img))
-        c.add_scalebar(ax, size, 2000, label="2 µm")
+        c.add_scalebar(ax, size, 2000, label="2 µm", color=bar_color)
         f = size / px   # ×4 pixels per displayed pixel
         ax.add_patch(Rectangle((j0 / f - 0.5, i0 / f - 0.5), s0 / f, s0 / f, fill=False,
                                ec="#ffd21f", lw=0.8))
