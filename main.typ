@@ -157,7 +157,7 @@ The parallax image builds up as the scan proceeds (@fig:apoferritin a--d), and a
   ],
 ) <fig:apoferritin>
 
-Live and streaming phase imaging has a long history, from integrated differential phase contrast with segmented detectors @Yucelen_2018 to live SSB @Strauch_2021 @Pelz_2022, real-time integrated center of mass @Yu_2022, event-driven acquisition @Jannis_2022 @Annys_2025, live Wigner distribution deconvolution (WDD) @Bangun_2023, and the LiberTEM framework with the ARINA detector @Clausen_2023.
+Live and streaming phase imaging has a long history, from integrated differential phase contrast with segmented detectors @Yucelen_2018 to live SSB @Strauch_2021 @Pelz_2022, real-time integrated center of mass @Yu_2022, event-driven acquisition @Jannis_2022 @Annys_2025, live Wigner distribution deconvolution (WDD) @Bangun_2023, and the LiberTEM framework @Clausen_2023.
 OBF has also been developed from segmented to pixelated detectors with live imaging in view @Ooe_2021 @Ooe_2023 @Ooe_2024 @Ooe_2026.
 Most recently, an event-based WDD has decoupled the reconstruction grid from the scan @LalandecRobert_2026 and has been run live on a Timepix4 detector @Annys_2026.
 Like most of these demonstrations, it used a focused probe and dense scan steps, and it notes that a strongly defocused probe makes its real-space kernels too large for GPU memory.
@@ -300,7 +300,7 @@ A running average of the detector frames, shown in its own viewer, helps to cent
 
 From the stored frames, `live4d` can also calibrate the aberrations and geometry, with the same method as the offline calibration.
 At a set interval, it forms virtual BF images from groups of bright-field pixels and measures their shifts by cross-correlation, as in tcBF imaging @Spoth_2017 @Yu_2025 and in parallax imaging with segmented detectors @Seifer_2021.
-It then fits the 2 × 2 matrix that maps the tilt of each group to its shift, whose polar decomposition gives $C_(1,0)$, $C_(1,2)$, and the rotation, with bootstrap errors @Varnavides_2023 @quantem.
+It then fits the 2 × 2 matrix that maps the tilt of each group to its shift, whose polar decomposition gives $C_(1,0)$, $C_(1,2)$, and the rotation @Varnavides_2023 @quantem.
 In the "measure" mode, the viewer shows the median of the last three valid fits beside the operator's settings.
 In the "follow" mode, a fit that departs from the current geometry by more than a threshold, for $C_(1,0)$ the larger of a quarter of a depth of field and two standard errors, is applied between batches like an operator's change.
 Fits that lack contrast, as happens too near focus, or that fail the checks of the calibration are reported but not applied, and, like direct ptychography, the fit runs in its own share of the time between batches.
@@ -557,11 +557,6 @@ With upsampling, the live images resolve lattice fringes beyond the scan's Nyqui
 The geometry calibrated from a live session then seeds iterative ptychography directly, so that a tuned acquisition can go straight to offline reconstruction.
 Run under SerialEM, the same pipeline also reconstructs navigation maps during the acquisition from a sixteenth of the positions of an HAADF map at the same pixel size.
 
-= Declaration of generative AI and AI-assisted technologies use
-
-During the preparation of this work, the authors used Claude Opus 5.5 to write and debug scripts for data analysis and reconstruction, to generate code for data visualization and figure plotting, and to edit the manuscript text.
-After using this tool, the authors reviewed and edited the content, checked the validity and reproducibility of the generated figures, and take full responsibility for the content of the published article.
-
 = Data statement
 
 // TODO: Zenodo DOI; make the paper repository public
@@ -577,8 +572,7 @@ B.K. and G.V. tested the system on a microscope with P.P. and S.Y. and obtained 
 B.K., D.L., S.L., and C.O. finalized the streaming framework and tested it on a range of imaging modalities.
 P.P. and S.Y. recorded the Gd#sub[2]O#sub[3] and SrTiO#sub[3] data and performed the iterative reconstruction.
 S.S. and M.E. recorded the cryo-STEM data and implemented the navigation application.
-G.V. and S.Y. analyzed the data.
-B.K., S.Y., P.P., and G.V. wrote the first draft of the manuscript, and all authors commented on it and read and approved the final manuscript.
+B.K., S.Y., P.P., and G.V. analyzed the data and wrote the first draft of the manuscript, and all authors commented on it and read and approved the final manuscript.
 
 = Acknowledgments
 
@@ -589,6 +583,11 @@ Toma Susi and Clemens Mangler (University of Vienna) tested LiberTEM-parallax an
 = Funding sources
 
 // TODO: funding for TU Delft, FAU, Weizmann, and Stanford
+
+= Declaration of generative AI use
+
+During the preparation of this work, the authors used Claude Opus 5.5 to write and debug scripts for data analysis and reconstruction, to generate code for data visualization and figure plotting, and to edit the manuscript text.
+After using this tool, the authors reviewed and edited the content, checked the validity and reproducibility of the generated figures, and take full responsibility for the content of the published article.
 
 = Competing interests
 
