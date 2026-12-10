@@ -479,7 +479,7 @@ For each map, the operator defines its center and size in the SerialEM Navigator
 `live4d` reconstructs each tile as its frames arrive, and in the follow mode of automatic tuning it sets the $C_(1,0)$ of the reconstruction to the defocus fitted on each tile, while the upsampling stays fixed.
 The browser viewer shows each tile as it is streamed and tuned, and once the montage is complete, the script writes the parallax tiles to an MRC stack with their positions in the montage and adds it to the Navigator, where SerialEM assembles it into a map next to the HAADF map of the same scans (@fig:navigation), without any offline processing.
 
-@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16 µm#super[2] in 8 min with 1,500 electrons per detector frame.
+@fig:navigation shows such a map of a vitrified mouse embryonic fibroblast treated with oligomycin, in which the 8 × 8 tiles of 1,024#super[2] output pixels give a map of about 6,700#super[2] pixels at 2.4 nm, covering 16#super[2] µm#super[2] in 8 min with 1,500 electrons per detector frame.
 As the bright-field disk moves across the detector during each scan, the background of the parallax tiles ramps by about 5% along each scan axis, which shows as a checkerboard in the assembled map (@fig:navigation b).
 Dividing the tiles by their average background before blending them removes it (@fig:navigation c).
 The organelles and their membranes, which the HAADF map shows only coarsely, are resolved in the parallax map (@fig:navigation d--g).
