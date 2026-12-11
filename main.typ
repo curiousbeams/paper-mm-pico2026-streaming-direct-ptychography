@@ -137,7 +137,7 @@ Microscope operators are already trained to tune the instrument live, adjusting 
 The motivation for this work is to make ptychographic images available in the same way, as a phase-contrast signal to tune with at the acquisition parameters of interest.
 Two recent developments make this practical: pixelated detectors now reach frame rates of up to 120 kHz @Stroppa_2023 @Zambon_2023, with frame times comparable to those used with monolithic detectors, and GPU implementations of the direct methods can process the frames as fast as they arrive.
 
-Since a whole 4D-STEM acquisition can now take under a second and be processed about as quickly, the term "live" is used rather loosely in the literature.
+Since a whole 4D-STEM acquisition can now take under a second and be processed about as quickly, the term "live" covers several different workflows.
 Here, we use _streaming_ for processing that overlaps the acquisition, operating on the frames in memory as they arrive rather than on a scan written to disk.
 This suits methods in which each frame's contribution is independent of the rest of the scan, so that the reconstruction can be updated as the frames arrive.
 In practice, the frames are processed in batches, which lets the GPU work efficiently, and since the contributions add, a batch gives the same result as its frames processed one at a time.
@@ -265,12 +265,10 @@ Direct ptychography is therefore amenable to streaming, since the numerator accu
 The Gram is built once per geometry and applied per spatial frequency at readout, so the cost per frame does not grow with the scan.
 The streaming implementation is a port of the correlation route of `quantem` @quantem, with which it agrees to numerical precision on identical inputs.
 
-We use the OBF weighting rather than that of SSB or matched filter weightings.
-The SSB normalization by |Γ| per detector pixel is not a product of probe values and does not reduce to a cross-correlation. 
+We use the OBF weighting rather than the SSB or matched-filter weighting.
+The SSB normalization by $abs(Gamma(bold(q), bold(k)))$ per detector pixel is not a product of probe values and does not reduce to a cross-correlation. 
 The matched filter raises the transfer to unity by amplifying the noise where the overlap is weak.
 All three have a similar spectral signal-to-noise ratio, and the OBF weighting leaves the noise white @Varnavides_2026_ssnr @Varnavides_2026_abcs.
-
-// whose normalization by $abs(Gamma(bold(q), bold(k)))$ per detector pixel is not a product of probe values and does not reduce to a cross-correlation, or the matched filter's, which raises the transfer to unity by amplifying the noise where the overlap is weak.
 
 Real-space formulations instead convolve the data with kernels that span the probe, so their cost grows with the probe diameter $2 abs(C_(1,0)) alpha$ in units of the output pixel, and hence with both the defocus and the upsampling @LalandecRobert_2026.
 Here, the patch size is set by the detector sampling alone.
@@ -533,7 +531,7 @@ At our defocus of about nine depths of field, however, too few fringes survive t
 Because direct ptychography runs only for its share of the time, it keeps up with the detector only if, while it runs, it processes frames at least 2.5 times as fast as they arrive at the default share of 40%.
 In the unbinned 512#super[2] runs its average rate fell short of the frame rate by 4--20%, and binning, lower upsampling, or a larger share would close this gap.
 Automatic tuning likewise runs in its own share of the time, and at present it displays the measured geometry or updates the reconstruction to match the microscope.
-An obvious next step is to drive the lenses from the fitted values, for example through SerialEM or the microscope's scripting interface, so that the pipeline tunes the microscope itself, as automated aberration correction by Bayesian optimization does @Pattison_2025, but with the defocus and astigmatism measured from the frames rather than optimized over.
+A natural next step is to drive the lenses from the fitted values, for example through SerialEM or the microscope's scripting interface, so that the pipeline tunes the microscope itself, as automated aberration correction by Bayesian optimization does @Pattison_2025, but with the defocus and astigmatism measured from the frames rather than optimized over.
 
 Event-based detectors, which report individual electron arrivals rather than frames @Jannis_2022, could be streamed in the same way, since both reconstructions are linear in the measured intensities and so apply per electron as well as per frame @Pelz_2022.
 Processing per event costs in proportion to a frame's counts, and per frame in proportion to the number of bright-field pixels.
@@ -583,7 +581,7 @@ B.K., S.Y., P.P., and G.V. analyzed the data and wrote the first draft of the ma
 
 We thank Dieter Weber and Alexander Clausen (Ernst Ruska-Centre, Forschungszentrum Jülich) for discussions and for their help implementing an early streaming version in LiberTEM-parallax.
 Peter Ercius and Stephanie Ribet (National Center for Electron Microscopy, Lawrence Berkeley National Laboratory) discussed and helped implement an early pseudo-streaming version of parallax imaging in their #link("https://github.com/NERSC/interactEM")[interactEM] framework.
-Dasol Yoon, Cedric Lim, Arthur McCray, and Andrew Barnum helped test the streaming algorithms at Stanford university.
+Dasol Yoon, Cedric Lim, Arthur McCray, and Andrew Barnum helped test the streaming algorithms at Stanford University.
 Toma Susi and Clemens Mangler (University of Vienna) tested LiberTEM-parallax and `live4d` on their microscope.
 
 = Funding sources
