@@ -60,7 +60,7 @@
     short-title: "Streaming Parallax Imaging and Direct Ptychography",
     abstract: [
       Parallax imaging and direct ptychography recover the specimen phase from four-dimensional scanning transmission electron microscopy (4D-STEM) data dose-efficiently and in a single pass.
-      Yet microscopes are tuned live with annular detectors, and streaming phase imaging has mostly used focused, densely scanned probes.
+      Yet, microscopes are tuned live with annular detectors, and streaming phase imaging has mostly used focused, densely scanned probes.
       Defocused, large-step acquisitions for iterative ptychography are instead taken "blind," at a nominal defocus set with the beam blanked.
       Here we stream both methods at this regime's acquisition parameters, keeping up with the detector's maximum frame rate of 120 kHz.
       Each frame is deposited at its parallax shifts or added as a detector cross-correlation, so the cost per frame grows with neither the scan nor the probe.
@@ -265,8 +265,12 @@ Direct ptychography is therefore amenable to streaming, since the numerator accu
 The Gram is built once per geometry and applied per spatial frequency at readout, so the cost per frame does not grow with the scan.
 The streaming implementation is a port of the correlation route of `quantem` @quantem, with which it agrees to numerical precision on identical inputs.
 
-We use the OBF weighting rather than that of SSB, whose normalization by $abs(Gamma(bold(q), bold(k)))$ per detector pixel is not a product of probe values and does not reduce to a cross-correlation, or the matched filter's, which raises the transfer to unity by amplifying the noise where the overlap is weak.
+We use the OBF weighting rather than that of SSB or matched filter weightings.
+The SSB normalization by |Γ| per detector pixel is not a product of probe values and does not reduce to a cross-correlation. 
+The matched filter raises the transfer to unity by amplifying the noise where the overlap is weak.
 All three have a similar spectral signal-to-noise ratio, and the OBF weighting leaves the noise white @Varnavides_2026_ssnr @Varnavides_2026_abcs.
+
+// whose normalization by $abs(Gamma(bold(q), bold(k)))$ per detector pixel is not a product of probe values and does not reduce to a cross-correlation, or the matched filter's, which raises the transfer to unity by amplifying the noise where the overlap is weak.
 
 Real-space formulations instead convolve the data with kernels that span the probe, so their cost grows with the probe diameter $2 abs(C_(1,0)) alpha$ in units of the output pixel, and hence with both the defocus and the upsampling @LalandecRobert_2026.
 Here, the patch size is set by the detector sampling alone.
@@ -579,6 +583,7 @@ B.K., S.Y., P.P., and G.V. analyzed the data and wrote the first draft of the ma
 
 We thank Dieter Weber and Alexander Clausen (Ernst Ruska-Centre, Forschungszentrum Jülich) for discussions and for their help implementing an early streaming version in LiberTEM-parallax.
 Peter Ercius and Stephanie Ribet (National Center for Electron Microscopy, Lawrence Berkeley National Laboratory) discussed and helped implement an early pseudo-streaming version of parallax imaging in their #link("https://github.com/NERSC/interactEM")[interactEM] framework.
+Dasol Yoon, Cedric Lim, Arthur McCray, and Andrew Barnum helped test the streaming algorithms at Stanford university.
 Toma Susi and Clemens Mangler (University of Vienna) tested LiberTEM-parallax and `live4d` on their microscope.
 
 = Funding sources
