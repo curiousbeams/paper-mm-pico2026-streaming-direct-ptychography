@@ -562,7 +562,7 @@ Run under SerialEM, the same pipeline also reconstructs navigation maps during t
 
 = Data statement
 
-// TODO: Zenodo DOI; make the paper repository public
+// TODO: Zenodo DOI
 The recordings, offline reconstructions, and navigation montages supporting the findings of this study are available on Zenodo.
 The apoferritin data are available on EMPIAR as EMPIAR-12236 @Kucukoglu_2024.
 The scripts that generate the figures are available on #link("https://github.com/curiousbeams/paper-mm-pico2026-streaming-direct-ptychography")[GitHub], and `live4d` at #link("https://github.com/electronmicroscopy/live4d")[github.com/electronmicroscopy/live4d].
@@ -586,7 +586,8 @@ Toma Susi and Clemens Mangler (University of Vienna) tested LiberTEM-parallax an
 
 = Funding sources
 
-// TODO: funding for TU Delft, FAU, Weizmann, and Stanford
+SL and CO acknowledge funding support from the Accelerated Materials Design & Discovery Program in the Toyota Research Institute.
+// TODO: funding for FAU, Weizmann
 
 = Declaration of generative AI use
 
