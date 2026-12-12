@@ -310,19 +310,6 @@ In the "measure" mode, the viewer shows the median of the last three valid fits 
 In the "follow" mode, a fit that departs from the current geometry by more than a threshold, for $C_(1,0)$ the larger of a quarter of a depth of field and two standard errors, is applied between batches like an operator's change.
 Fits that lack contrast, as happens too near focus, or that fail the checks of the calibration are reported but not applied, and, like direct ptychography, the fit runs in its own share of the time between batches.
 
-== Experimental details
-
-The recordings were taken on a Spectra microscope (Thermo Fisher Scientific) at 200 kV and a 30 mrad convergence semiangle, with a DECTRIS ARINA detector @Stroppa_2023 @Zambon_2023 at a camera length of 25 mm, unbinned (192 × 192 pixels) or with 2 × 2 binning (96 × 96 pixels).
-`live4d` ran on an NVIDIA H200 NVL GPU in a workstation next to the microscope, which received the frames from the detector control unit over the network.
-The recordings were copied afterward to a server with NVIDIA A40 GPUs for the offline calibration.
-Each live run started from a detuned microscope, with the reconstruction set to the target geometry, and the operator manually tuned the defocus and astigmatism on the microscope using the live image and its power spectrum, before recording the scan as a stream of the detector's frames (@tab:recordings).
-
-We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a fit of the parallax shifts and the SrTiO#sub[3] recordings from defocus sweeps of the reconstruction, since the shift fit fails on this strongly scattering lamella.
-Three hot pixels saturate in every frame of these recordings and were masked.
-For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
-
-The navigation map of mouse embryonic fibroblasts treated with oligomycin and vitrified on a holey support film was acquired at cryogenic temperature on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 21 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
-
 #figure(
   image("figures/gd2o3.pdf", width: 100%),
   placement: top,
@@ -337,6 +324,19 @@ The navigation map of mouse embryonic fibroblasts treated with oligomycin and vi
     (h) Power spectrum of (f), with the scan's Nyquist frequency marked.
   ],
 ) <fig:gd2o3>
+
+== Experimental details
+
+The recordings were taken on a Spectra microscope (Thermo Fisher Scientific) at 200 kV and a 30 mrad convergence semiangle, with a DECTRIS ARINA detector @Stroppa_2023 @Zambon_2023 at a camera length of 25 mm, unbinned (192 × 192 pixels) or with 2 × 2 binning (96 × 96 pixels).
+`live4d` ran on an NVIDIA H200 NVL GPU in a workstation next to the microscope, which received the frames from the detector control unit over the network.
+The recordings were copied afterward to a server with NVIDIA A40 GPUs for the offline calibration.
+Each live run started from a detuned microscope, with the reconstruction set to the target geometry, and the operator manually tuned the defocus and astigmatism on the microscope using the live image and its power spectrum, before recording the scan as a stream of the detector's frames (@tab:recordings).
+
+We calibrated every recording offline, the Gd#sub[2]O#sub[3] recordings from a fit of the parallax shifts and the SrTiO#sub[3] recordings from defocus sweeps of the reconstruction, since the shift fit fails on this strongly scattering lamella.
+Three hot pixels saturate in every frame of these recordings and were masked.
+For the apoferritin data, we set the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk, because residual descan moves the outermost ring of pixels across the 256 nm scan, which direct ptychography would turn into low-frequency contrast.
+
+The navigation map of mouse embryonic fibroblasts treated with oligomycin and vitrified on a holey support film was acquired at cryogenic temperature on a Tecnai F20 microscope (Thermo Fisher Scientific) at 200 kV and 21 µs per position, with an ARINA detector binned to 96 × 96 pixels and a SavvyScan scan generator @Seifer_2021, under the control of SerialEM @Mastronarde_2005.
 
 = Results
 
@@ -359,14 +359,6 @@ At ×4, the output pixel is 0.49 Å, and lattice fringes appear in the particles
 Their reflections lie beyond the scan's Nyquist frequency of 0.25 Å#super[−1] (@fig:gd2o3 h), so they are absent from the ×1 image (@fig:gd2o3 e) and are recovered from the diversity of the bright-field pixels @Varnavides_2026_relaxing.
 Over the full field of view, the direct ptychography reconstruction carries less contrast at low spatial frequencies than the parallax reconstruction (@fig:gd2o3 d).
 
-== Manual tuning to the target defocus
-
-@fig:live shows four snapshots from the live run leading up to recording 10, taken from Supplementary Video S2.
-The run started with the objective 66 nm under-focus by the microscope's readout and with the twofold astigmatism $C_(1,2)$ detuned, while `live4d` reconstructed at the target geometry, $C_(1,0) = -300$ Å.
-The operator corrected $C_(1,2)$ and then the defocus on the microscope, using the live image and its power spectrum.
-Before $C_(1,2)$ is corrected, the image is smeared along one direction, which gives the streak through the center of the power spectrum, and the ×4 upsampling cannot cancel the scan-grid aliases along it, which gives the off-center copies (@fig:live e, f).
-As the microscope approached the target, the power spectrum became isotropic (@fig:live g, h), and the particles came into view across the field (@fig:live d).
-
 #figure(
   image("figures/live_stills.pdf", width: 100%),
   placement: top,
@@ -378,6 +370,14 @@ As the microscope approached the target, the power spectrum became isotropic (@f
     Supplementary Video S2 shows the whole run.
   ],
 ) <fig:live>
+
+== Manual tuning to the target defocus
+
+@fig:live shows four snapshots from the live run leading up to recording 10, taken from Supplementary Video S2.
+The run started with the objective 66 nm under-focus by the microscope's readout and with the twofold astigmatism $C_(1,2)$ detuned, while `live4d` reconstructed at the target geometry, $C_(1,0) = -300$ Å.
+The operator corrected $C_(1,2)$ and then the defocus on the microscope, using the live image and its power spectrum.
+Before $C_(1,2)$ is corrected, the image is smeared along one direction, which gives the streak through the center of the power spectrum, and the ×4 upsampling cannot cancel the scan-grid aliases along it, which gives the off-center copies (@fig:live e, f).
+As the microscope approached the target, the power spectrum became isotropic (@fig:live g, h), and the particles came into view across the field (@fig:live d).
 
 For every recording preceded by a live run, @fig:tuning a compares the defocus at the start of the live run and at the recording, as offsets from the target.
 The 512#super[2] Gd#sub[2]O#sub[3] runs started 120--190 Å from the target and were recorded 17--43 Å from it, within about 1.5 depths of field of $lambda\/alpha^2 = 28$ Å.
@@ -553,12 +553,12 @@ In our recordings, a binned frame holds at least 13,000 counts over about 2,800 
 
 = Conclusions
 
-In this work, we have shown that parallax imaging and direct ptychography can be streamed as the frames arrive, keeping up with a pixelated detector at its maximum frame rate of 120 kHz and giving the operator a phase image at the acquisition parameters of interest.
+In this work, we have shown that parallax imaging and direct ptychography can be streamed as frames arrive, keeping up with a pixelated detector at its maximum frame rate of 120 kHz providing a phase image at the acquisition parameters of interest.
 This includes the defocused, large-step regime, in which acquisitions for iterative ptychography are usually taken blind.
 On Gd#sub[2]O#sub[3] nanoparticles and a SrTiO#sub[3] lamella, tuning by hand with the live image brought the defocus to within about 1.5 depths of field of the target, whereas the microscope's readout, taken at face value, was off by up to 3.7.
-With upsampling, the live images resolve lattice fringes beyond the scan's Nyquist frequency, and the pipeline can also fit the defocus, astigmatism, and rotation itself as the frames arrive.
-The geometry calibrated from a live session then seeds iterative ptychography directly, so that a tuned acquisition can go straight to offline reconstruction.
-Run under SerialEM, the same pipeline also reconstructs navigation maps during the acquisition from a sixteenth of the positions of an HAADF map at the same pixel size.
+With upsampling, the live images resolve lattice fringes beyond the scan's Nyquist frequency, and the pipeline can also fit the defocus, astigmatism, and rotation as the frames arrive.
+The geometry calibrated from a live session then seeds iterative ptychography, so that a tuned acquisition can go straight to offline reconstruction.
+Run under SerialEM, the pipeline also reconstructs navigation maps during the acquisition from a sixteenth of the positions of an HAADF map at the same pixel size.
 
 = Data statement
 
@@ -579,10 +579,9 @@ B.K., S.Y., P.P., and G.V. analyzed the data and wrote the first draft of the ma
 
 = Acknowledgments
 
-We thank Dieter Weber and Alexander Clausen (Ernst Ruska-Centre, Forschungszentrum Jülich) for discussions and for their help implementing an early streaming version in LiberTEM-parallax.
-Peter Ercius and Stephanie Ribet (National Center for Electron Microscopy, Lawrence Berkeley National Laboratory) discussed and helped implement an early pseudo-streaming version of parallax imaging in their #link("https://github.com/NERSC/interactEM")[interactEM] framework.
-Dasol Yoon, Cedric Lim, Arthur McCray, and Andrew Barnum helped test the streaming algorithms at Stanford University.
-Toma Susi and Clemens Mangler (University of Vienna) tested LiberTEM-parallax and `live4d` on their microscope.
+We thank Dieter Weber and Alexander Clausen (Ernst Ruska-Centre, Forschungszentrum Jülich) for discussions and for their help implementing an early streaming version in #link("https://github.com/LiberTEM/LiberTEM-parallax")[LiberTEM-parallax].
+Peter Ercius and Stephanie Ribet (National Center for Electron Microscopy, Lawrence Berkeley National Laboratory) discussed and helped implement an early near-realtime version of parallax imaging in their #link("https://github.com/NERSC/interactEM")[interactEM] framework.
+Dasol Yoon, Cedric Lim, Arthur McCray, and Andrew Barnum (Stanford University) and Toma Susi and Clemens Mangler helped test the streaming algorithms on their respective microscopes.
 
 = Funding sources
 
