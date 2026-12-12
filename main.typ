@@ -586,7 +586,7 @@ Dasol Yoon, Cedric Lim, Arthur McCray, and Andrew Barnum (Stanford University) a
 = Funding sources
 
 SL and CO acknowledge funding support from the Accelerated Materials Design & Discovery Program in the Toyota Research Institute.
-// TODO: funding for FAU, Weizmann
+This work received funding from the European Research Council (ERC) under the Horizon Europe research and innovation program (grant agreements No. 101055413, project CryoSTEM; No. 101164581, project HyperScaleEM; and No. 101301679, project BEAMSurf).
 
 = Declaration of generative AI use
 

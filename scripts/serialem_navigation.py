@@ -32,7 +32,7 @@ SRC = c.DATA / "navigation" / "2026-12-08_mef"
 STEM = "AD211_2_square5"
 UPS = 4
 N_FLAT = 20                     # tiles averaged for the flat field (least structured)
-ZOOM = (1660, 5840, 840)        # row, col, size of the first zoom, in ×4 pixels (displayed map)
+ZOOM = (1950, 5440, 840)       # row, col, size of the first zoom, in ×4 pixels (displayed map)
 ZOOM2 = (150, 220, 420)         # row, col, size of the second zoom, within the first
 
 
