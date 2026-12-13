@@ -1,10 +1,10 @@
 """Apoferritin figure: a cryo apoferritin acquisition streamed through live4d.
 
-The acquisition of Küçükoğlu et al. (EMPIAR-12236; 300 kV, 4 mrad, 128² positions at 20 Å,
-C10 ≈ 1.56 µm, a probe about 125 Å across), replayed frame by frame through live4d with the
-bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk: the outermost ring of pixels
-drifts across the 256 nm scan (residual descan), which OBF, normalized by the Gram, would turn
-into low-frequency contrast (analysis/apoferritin_replay.py).
+The acquisition of Küçükoğlu et al. (EMPIAR-12236; 300 kV, 4 mrad, 128² positions at a 21.1 Å
+step, recorded as 20 Å; C10 ≈ 1.58 µm, a probe about 126 Å across), replayed frame by frame
+through live4d with the bright-field mask at 3.85 mrad, just inside the 4.03 mrad disk: the
+outermost ring of pixels drifts across the 270 nm scan (residual descan), which OBF, normalized
+by the Gram, would turn into low-frequency contrast (analysis/apoferritin_replay.py).
 
 Top: the phase-flipped parallax channel at ×4 as the viewer shows it mid-scan, after a quarter,
 half, three quarters, and all of the frames (each panel's contrast set from the part scanned so
@@ -19,7 +19,6 @@ from matplotlib.patches import Circle, Rectangle
 import common as c
 
 APO = c.DERIVED / "apoferritin"
-STEP = 20.0                      # Å
 UPS = 4
 ZOOM_UPS = (2, 4)
 CROP = (16, 64, 40)              # row, col, size in scan pixels
@@ -41,8 +40,9 @@ def box(ax, ups: int) -> None:
 
 def main() -> None:
     c.set_style()
-    px = STEP / UPS
     progress = np.load(APO / "progress_U4_inner.npz")
+    step = float(progress["scan_step"])  # Å, the calibrated step the replay used
+    px = step / UPS
     n_scan = progress["phase_flipped"].shape[1] // UPS
     fig, axes = plt.subplots(2, 4, figsize=(c.DOUBLE_COL, c.DOUBLE_COL / 2 + 0.25),
                              gridspec_kw=dict(wspace=0.04, hspace=0.14))
@@ -76,7 +76,7 @@ def main() -> None:
     i0, j0, n = CROP
     for ax, ups in zip(axes[1][1:3], ZOOM_UPS):
         img = final(ups, "phase_flipped")[i0 * ups:(i0 + n) * ups, j0 * ups:(j0 + n) * ups]
-        size = STEP / ups
+        size = step / ups
         c.show_image(ax, c.lowpass(img, size, ZOOM_LOWPASS), size, scalebar=20, unit="nm")
         ax.set_title(f"parallax ×{ups}")
         c.panel_label(ax, next(letters))
@@ -89,7 +89,7 @@ def main() -> None:
     spec = spec[np.ix_(keep, keep)]
     ax.imshow(spec, cmap="gray", extent=(q[keep][0], q[keep][-1], q[keep][-1], q[keep][0]),
               vmin=np.percentile(spec, 50), vmax=np.percentile(spec, 99.9))
-    nyquist = 1 / (2 * STEP)
+    nyquist = 1 / (2 * step)
     ax.add_patch(Circle((0, 0), nyquist, fill=False, edgecolor="cyan", lw=0.6, ls="--"))
     ax.text(0, -nyquist - 0.003, f"scan Nyquist, {nyquist:.3f} Å$^{{-1}}$", color="cyan",
             ha="center", va="bottom", fontsize=6)

@@ -3,9 +3,14 @@
     uv run --group decode --group analysis python analysis/apoferritin_replay.py prepare
     uv run --group decode --group analysis python analysis/apoferritin_replay.py run --ups 1 2 4
 
-The acquisition is Küçükoğlu et al.'s (EMPIAR-12236; 300 kV, 4 mrad, 20 Å step, ARINA), as
-calibrated and deposited on Zenodo (10.5281/zenodo.18449975, apo_arina_calibrated.zip). Its
-geometry is the one fitted to it with quantem's direct ptychography (C10, C12, φ12, rotation).
+The acquisition is Küçükoğlu et al.'s (EMPIAR-12236; 300 kV, 4 mrad, 20 Å step recorded, ARINA),
+as calibrated and deposited on Zenodo (10.5281/zenodo.18449975, apo_arina_calibrated.zip). Its
+geometry was fitted with quantem's direct ptychography (quantem PR #339): C10, C12, φ12 and the
+rotation from the shift of the shadow image between neighbouring positions
+(fit_hyperparameters_ronchigram), then the scan step against the detector sampling from the Thon
+rings of that shadow image (fit_scan_sampling, method="shadow_image"). That gave m = 0.9469, a step
+of 21.12 Å rather than the recorded 20 Å, relative to a detector sampling that takes the
+bright-field disk as 4 mrad; the aberrations below are the ones refitted at that step.
 
 `prepare` rounds the calibrated frames to integer counts (uint16, as a detector streams them),
 finds the bright-field disk centre, and writes data/derived/apoferritin/frames.npy.
@@ -21,7 +26,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import subprocess
 import sys
 from pathlib import Path
@@ -35,11 +39,12 @@ ZIP = Path.home() / "Documents/papers/mrs-bulletin-phase-retrieval-abcs/notebook
 OUT = common.DERIVED / "apoferritin"
 ENERGY = 300e3
 SEMIANGLE = 4.0
-# fitted with quantem (the ABCs notebook 260131_apo_direct.ipynb)
-C10 = 15629.3
-C12 = 88.0
-PHI12_DEG = math.degrees(-0.8583457281195899)
-ROTATION_DEG = math.degrees(-1.5345162622424053)
+# fitted with quantem (PR #339): fit_hyperparameters_ronchigram, then fit_scan_sampling
+SCAN_STEP = 21.122  # Å; recorded as 20 Å
+C10 = 15805.7
+C12 = 435.6
+PHI12_DEG = -5.79
+ROTATION_DEG = -89.517
 
 
 def prepare(zip_path: Path) -> None:
@@ -83,7 +88,7 @@ parallax:
   energy: {ENERGY:.0f}
   semiangle: {semiangle}
   angular_sampling: {info["angular_sampling_mrad"]}
-  scan_sampling: {info["scan_step_A"]}
+  scan_sampling: {SCAN_STEP}
   defocus: {c10}
   rotation: {ROTATION_DEG}
   flip_cols: false
@@ -166,7 +171,7 @@ def progress(ups: int, c10: float, semiangle: float, tag: str, device: str,
     out = OUT / f"progress_U{ups}{tag}.npz"
     np.savez_compressed(out, stops=np.asarray(stops), frames_at_stop=np.asarray(at),
                         phase_flipped=np.asarray(parallax, np.float32),
-                        obf=np.asarray(obf, np.float32), upsampling=ups, scan_step=20.0)
+                        obf=np.asarray(obf, np.float32), upsampling=ups, scan_step=SCAN_STEP)
     print(f"-> {out}")
 
 

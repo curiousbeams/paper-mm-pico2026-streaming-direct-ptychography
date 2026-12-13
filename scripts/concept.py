@@ -21,7 +21,7 @@ ACQUISITIONS = [
     ("Gd$_2$O$_3$", 200e3, 30, 1.976, 300, "this work"),
     ("SrTiO$_3$, near focus", 200e3, 30, 0.247, 50, "this work"),
     ("SrTiO$_3$, large step", 200e3, 30, 0.988, 150, "this work"),
-    ("apoferritin", 300e3, 4, 20.0, 15629, "this work"),
+    ("apoferritin", 300e3, 4, 21.12, 15806, "this work"),
     # event-based progressive WDD (Lalandec Robert et al. 2026), all focused probes
     ("", 200e3, 12, 0.10, 0, "GPRI"),
     ("", 200e3, 21, 0.12, 0, "GPRI"),
