@@ -1,4 +1,4 @@
-# data lives outside the repo (symlink to the session folder; on Zenodo at submission)
+# data lives outside the repo (symlink to the unzipped Zenodo record, 10.5281/zenodo.25185685)
 /data
 
 # compiled manuscript

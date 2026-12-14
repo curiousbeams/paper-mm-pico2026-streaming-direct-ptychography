@@ -328,7 +328,7 @@ Fits that lack contrast, as happens too near focus, or that fail the checks of t
 == Experimental details
 
 The recordings were taken on a Spectra microscope (Thermo Fisher Scientific) at 200 kV and a 30 mrad convergence semiangle, with a DECTRIS ARINA detector @Stroppa_2023 @Zambon_2023 at a camera length of 25 mm, unbinned (192 × 192~pixels) or with 2 × 2 binning (96 × 96 pixels).
-`live4d` ran on an NVIDIA H200 NVL GPU in a workstation next to the microscope, which received the frames from the detector control unit over the network.
+`live4d` ran on an NVIDIA H200 NVL GPU in a workstation next to the microscope, which received the frames from the detector control unit over a direct network link.
 The recordings were copied afterward to a server with NVIDIA A40 GPUs for the offline calibration.
 Each live run started from a detuned microscope, with the reconstruction set to the target geometry, and the operator manually tuned the defocus and astigmatism on the microscope using the live image and its power spectrum, before recording the scan as a stream of the detector's frames (@tab:recordings).
 
@@ -563,8 +563,7 @@ Run under SerialEM, the pipeline also reconstructs navigation maps during the ac
 
 = Data statement
 
-// TODO: Zenodo DOI
-The recordings, offline reconstructions, and navigation montages supporting the findings of this study are available on Zenodo.
+The recordings, offline reconstructions, and navigation montages supporting the findings of this study are available on Zenodo at #link("https://doi.org/10.5281/zenodo.25185685")[doi.org/10.5281/zenodo.25185685].
 The apoferritin data are available on EMPIAR as EMPIAR-12236 @Kucukoglu_2024.
 The scripts that generate the figures are available on #link("https://github.com/curiousbeams/paper-mm-pico2026-streaming-direct-ptychography")[GitHub], and `live4d` at #link("https://github.com/electronmicroscopy/live4d")[github.com/electronmicroscopy/live4d].
 
