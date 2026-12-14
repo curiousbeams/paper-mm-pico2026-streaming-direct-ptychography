@@ -67,7 +67,7 @@
       On Gd#sub[2]O#sub[3] nanoparticles and SrTiO#sub[3], manual tuning with the live image reached the target defocus within about 1.5 depths of field, whereas the microscope's readout was off by up to 3.7.
       The pipeline also fits the defocus, astigmatism, and rotation as frames arrive, following defocus changes within a quarter of a depth of field.
       With upsampling, the live images resolve lattice fringes beyond the scan's Nyquist frequency, and the calibrated geometry seeds iterative ptychography.
-      Driven by SerialEM, streaming parallax also produces upsampled navigation maps of a vitrified cell.
+      Driven by SerialEM, streaming parallax also produces upsampled navigation maps used in biological cryo-EM and tomography.
     ],
     keywords: (
       "phase retrieval",
@@ -543,7 +543,7 @@ In our recordings, a binned frame holds at least 13,000 counts over about 2,800 
   placement: top,
   scope: "parent",
   caption: [
-    *A navigation map of a vitrified cell, reconstructed live with `live4d` under SerialEM.*
+    *A navigation map of a vitrified cell, partially dehydrated to enhance contrast, reconstructed live with `live4d` under SerialEM.*
     An 8 × 8 montage of a mouse embryonic fibroblast treated with oligomycin, with tiles of 256#super[2] positions at a 9.5 nm step and a 4 mrad semiangle, reconstructed by `live4d` in the follow mode from $abs(C_(1,0)) = 9.5$ µm (@eq:sync).
     (a) HAADF map, recorded during the same scans and registered to the parallax map.
     (b) Parallax map at ×4 and 2.4 nm per pixel, with the tiles placed as recorded, as in the SerialEM Navigator.
@@ -586,8 +586,9 @@ Dasol Yoon, Cedric Lim, Arthur McCray, and Andrew Barnum (Stanford University) a
 
 = Funding sources
 
-This work received funding from the European Research Council (ERC) under the Horizon Europe research and innovation program (grant agreements No. 101055413, project CryoSTEM; No. 101164581, project HyperScaleEM; and No. 101301679, project BEAMSurf).
 SL and CO acknowledge funding support from the Accelerated Materials Design & Discovery Program in the Toyota Research Institute.
+This work received funding from the European Research Council (ERC) under the Horizon Europe research and innovation program (Grant Agreement Nos. 101055413, CryoSTEM; 101164581, HyperScaleEM; and 101301679, BEAMSurf).
+Views and opinions expressed are, however, those of the authors only and do not necessarily reflect those of the European Union or the European Research Council Executive Agency. Neither the European Union nor the granting authority can be held responsible.
 
 = Declaration of generative AI use
 
