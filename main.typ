@@ -582,6 +582,7 @@ B.K., S.Y., P.P., and G.V. analyzed the data and wrote the first draft of the ma
 We thank Dieter Weber and Alexander Clausen (Ernst Ruska-Centre, Forschungszentrum Jülich) for discussions and for their help implementing an early streaming version in #link("https://github.com/LiberTEM/LiberTEM-parallax")[LiberTEM-parallax].
 Peter Ercius and Stephanie Ribet (National Center for Electron Microscopy, Lawrence Berkeley National Laboratory) discussed and helped implement an early near-realtime version of parallax imaging in their #link("https://github.com/NERSC/interactEM")[interactEM] framework.
 Dasol Yoon, Cedric Lim, Arthur McCray, and Andrew Barnum (Stanford University) and Toma Susi and Clemens Mangler helped test the streaming algorithms on their respective microscopes.
+A preprint of this manuscript was previously made available on arXiv:2612.22062 as #cite(<Kucukoglu_2026>, form: "prose").
 
 = Funding sources
 
